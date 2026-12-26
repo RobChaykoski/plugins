@@ -1,0 +1,7 @@
+Integrates the Pangolin site connector (newt) into OPNsense.
+
+Newt connects outbound to a Pangolin controller over WebSocket and establishes
+WireGuard tunnels so private resources can be published through Pangolin
+without opening inbound firewall ports or exposing a public IP address.
+
+WWW: https://pangolin.net/

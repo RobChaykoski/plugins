@@ -1,0 +1,7 @@
+<menu>
+    <Services>
+        <Pangolin VisibleName="Pangolin" cssClass="fa fa-shield fa-fw">
+            <Settings order="10" url="/ui/pangolin/"/>
+        </Pangolin>
+    </Services>
+</menu>

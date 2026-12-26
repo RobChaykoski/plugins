@@ -1,0 +1,9 @@
+<acl>
+    <page-pangolin-general>
+        <name>Services: Pangolin</name>
+        <patterns>
+            <pattern>ui/pangolin/*</pattern>
+            <pattern>api/pangolin/*</pattern>
+        </patterns>
+    </page-pangolin-general>
+</acl>

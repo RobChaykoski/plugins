@@ -1,0 +1,8 @@
+{% if helpers.exists('OPNsense.Pangolin.general.enabled') and OPNsense.Pangolin.general.enabled|default("0") == "1" %}
+{
+    "endpoint": "{{ OPNsense.Pangolin.general.endpoint }}",
+    "id": "{{ OPNsense.Pangolin.general.id }}",
+    "secret": "{{ OPNsense.Pangolin.general.secret }}",
+    "logLevel": "{{ OPNsense.Pangolin.general.logLevel }}"
+}
+{% endif %}

@@ -1,0 +1,36 @@
+<model>
+    <mount>//OPNsense/Pangolin</mount>
+    <description>Pangolin site connector settings</description>
+    <version>1.0.0</version>
+    <items>
+        <general>
+            <enabled type="BooleanField">
+                <Default>0</Default>
+                <Required>Y</Required>
+            </enabled>
+            <endpoint type="UrlField">
+                <Required>N</Required>
+            </endpoint>
+            <id type="TextField">
+                <Required>N</Required>
+                <Mask>/^[a-zA-Z0-9_\-]+$/</Mask>
+                <ValidationMessage>Newt ID may only contain letters, digits, underscores and hyphens.</ValidationMessage>
+            </id>
+            <secret type="TextField">
+                <Required>N</Required>
+                <Mask>/^[a-zA-Z0-9_\-\.=+\/]+$/</Mask>
+                <ValidationMessage>Newt secret contains unsupported characters.</ValidationMessage>
+            </secret>
+            <logLevel type="OptionField">
+                <Default>info</Default>
+                <Required>Y</Required>
+                <OptionValues>
+                    <info/>
+                    <debug/>
+                    <warn/>
+                    <error/>
+                </OptionValues>
+            </logLevel>
+        </general>
+    </items>
+</model>
