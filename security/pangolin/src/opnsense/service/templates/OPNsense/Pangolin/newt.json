@@ -1,8 +1,10 @@
 {% if helpers.exists('OPNsense.Pangolin.general.enabled') and OPNsense.Pangolin.general.enabled|default("0") == "1" %}
 {
-    "endpoint": "{{ OPNsense.Pangolin.general.endpoint }}",
-    "id": "{{ OPNsense.Pangolin.general.id }}",
-    "secret": "{{ OPNsense.Pangolin.general.secret }}",
-    "logLevel": "{{ OPNsense.Pangolin.general.logLevel }}"
+    "endpoint": {{ OPNsense.Pangolin.general.endpoint | default('') | tojson }},
+    "id": {{ OPNsense.Pangolin.general.id | default('') | tojson }},
+    "secret": {{ OPNsense.Pangolin.general.secret | default('') | tojson }},
+    "logLevel": {{ OPNsense.Pangolin.general.logLevel | default('info') | tojson }}{% if helpers.exists('OPNsense.Pangolin.general.name') and OPNsense.Pangolin.general.name | default('') != '' %},
+    "name": {{ OPNsense.Pangolin.general.name | default('') | tojson }}{% endif %}{% if helpers.exists('OPNsense.Pangolin.general.region') and OPNsense.Pangolin.general.region | default('') != '' %},
+    "region": {{ OPNsense.Pangolin.general.region | default('') | tojson }}{% endif %}
 }
 {% endif %}

@@ -1,2 +1,2 @@
 rc.conf.d:/etc/rc.conf.d/newt
-newt.json:/usr/local/etc/newt/newt.json
+newt.json:/usr/local/etc/newt/newt.json::600

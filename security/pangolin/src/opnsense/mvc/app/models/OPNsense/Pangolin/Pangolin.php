@@ -29,7 +29,30 @@
 namespace OPNsense\Pangolin;
 
 use OPNsense\Base\BaseModel;
+use OPNsense\Base\Messages\Message;
 
 class Pangolin extends BaseModel
 {
+    /**
+     * {@inheritdoc}
+     */
+    public function performValidation($validateFullModel = false)
+    {
+        $messages = parent::performValidation($validateFullModel);
+
+        if ((string)$this->general->enabled === '1') {
+            foreach (['endpoint', 'id', 'secret'] as $field) {
+                if (trim((string)$this->general->{$field}) === '') {
+                    $messages->appendMessage(
+                        new Message(
+                            gettext('Endpoint, Newt ID and Newt secret are required when Pangolin is enabled.'),
+                            $this->general->{$field}->__reference
+                        )
+                    );
+                }
+            }
+        }
+
+        return $messages;
+    }
 }

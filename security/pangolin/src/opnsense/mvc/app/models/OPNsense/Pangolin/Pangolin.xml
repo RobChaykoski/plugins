@@ -11,6 +11,16 @@
             <endpoint type="UrlField">
                 <Required>N</Required>
             </endpoint>
+            <name type="TextField">
+                <Required>N</Required>
+                <Mask>/^[a-zA-Z0-9][a-zA-Z0-9._-]{0,62}$/</Mask>
+                <ValidationMessage>Name may contain letters, digits, dots, underscores and hyphens (maximum 63 characters).</ValidationMessage>
+            </name>
+            <region type="TextField">
+                <Required>N</Required>
+                <Mask>/^[a-zA-Z0-9][a-zA-Z0-9._-]{0,62}$/</Mask>
+                <ValidationMessage>Region may contain letters, digits, dots, underscores and hyphens (maximum 63 characters).</ValidationMessage>
+            </region>
             <id type="TextField">
                 <Required>N</Required>
                 <Mask>/^[a-zA-Z0-9_\-]+$/</Mask>

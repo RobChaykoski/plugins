@@ -1,0 +1,9 @@
+Integrates cloud-init into OPNsense for first-boot provisioning from a local
+NoCloud (CIDATA USB/ISO) or ConfigDrive seed.
+
+OPNsense keeps ownership of networking, package management, time and hostname.
+The shipped configuration allows cloud-init modules for users/groups, SSH keys,
+write_files and runcmd only, with local seed sources (NoCloud, ConfigDrive) and
+no network metadata datasource.
+
+WWW: https://cloud-init.io/
