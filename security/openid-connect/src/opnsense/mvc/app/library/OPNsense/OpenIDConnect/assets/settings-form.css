@@ -1,0 +1,483 @@
+/*
+ * Copyright (C) 2026 Julian Pawlowski
+ * All rights reserved.
+ *
+ * Redistribution and use in source and binary forms, with or without
+ * modification, are permitted provided that the following conditions are met:
+ *
+ * 1. Redistributions of source code must retain the above copyright notice,
+ *    this list of conditions and the following disclaimer.
+ *
+ * 2. Redistributions in binary form must reproduce the above copyright
+ *    notice, this list of conditions and the following disclaimer in the
+ *    documentation and/or other materials provided with the distribution.
+ *
+ * THIS SOFTWARE IS PROVIDED ``AS IS'' AND ANY EXPRESS OR IMPLIED WARRANTIES,
+ * INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY
+ * AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE
+ * AUTHOR BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY,
+ * OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF
+ * SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS
+ * INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN
+ * CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
+ * ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
+ * POSSIBILITY OF SUCH DAMAGE.
+ */
+
+.oidc-check-flow {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    font-weight: normal;
+    gap: 0.25rem;
+    line-height: 1.4;
+    margin-top: 0.25rem;
+}
+
+.oidc-check-actor {
+    align-items: center;
+    display: inline-flex;
+    gap: 0.25rem;
+    white-space: nowrap;
+}
+
+.oidc-action-sections {
+    margin: 1.75rem 0 1.25rem;
+}
+
+.oidc-action-section {
+    border-top: 1px solid #ddd;
+    padding: 1rem 0 0.35rem;
+}
+
+.oidc-action-section h4 {
+    margin: 0 0 0.8rem;
+}
+
+.oidc-form-actions {
+    align-items: center;
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+    vertical-align: middle;
+}
+
+.oidc-action-help {
+    display: inline-flex;
+}
+
+.oidc-action-help-disabled > .btn[disabled] {
+    pointer-events: none;
+}
+
+.oidc-action-help-disabled:focus {
+    outline: 2px solid #337ab7;
+    outline-offset: 2px;
+}
+
+.oidc-revert-changes {
+    margin-left: 0.65rem;
+}
+
+.oidc-endpoints,
+.oidc-profile-summary {
+    background: rgba(127, 127, 127, 0.06);
+    border: 1px solid rgba(127, 127, 127, 0.3);
+    border-radius: 4px;
+    margin-top: 1rem;
+}
+
+.oidc-support-panel-heading {
+    border-bottom: 1px solid rgba(127, 127, 127, 0.25);
+    padding: 0.75rem 1rem;
+}
+
+.oidc-endpoint-row {
+    align-items: start;
+    display: grid;
+    gap: 0.65rem 1rem;
+    grid-template-columns: minmax(13rem, 0.8fr) minmax(0, 1.6fr) auto;
+    padding: 0.7rem 1rem;
+}
+
+.oidc-endpoint-row + .oidc-endpoint-row {
+    border-top: 1px solid rgba(127, 127, 127, 0.2);
+}
+
+.oidc-endpoint-name {
+    font-weight: 600;
+    line-height: 1.45;
+}
+
+.oidc-endpoint-value {
+    min-width: 0;
+}
+
+.oidc-endpoint-value code {
+    background: transparent;
+    color: inherit;
+    display: block;
+    font-size: 0.95em;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+    padding: 0;
+    user-select: all;
+    word-break: break-word;
+}
+
+.oidc-endpoint-copy {
+    min-width: 6.2rem;
+}
+
+.oidc-endpoint-empty,
+.oidc-endpoint-help {
+    margin: 0;
+    padding: 0.7rem 1rem;
+}
+
+.oidc-endpoint-help {
+    font-size: 0.9em;
+    line-height: 1.4;
+}
+
+.oidc-endpoint-help:not(:empty) {
+    border-top: 1px solid rgba(127, 127, 127, 0.25);
+}
+
+.oidc-profile-summary {
+    align-items: center;
+    display: flex;
+    gap: 1rem;
+    justify-content: space-between;
+    padding: 0.85rem 1rem;
+}
+
+.oidc-profile-summary-text {
+    line-height: 1.45;
+    min-width: 0;
+}
+
+.oidc-profile-summary-text strong {
+    display: block;
+    margin-bottom: 0.15rem;
+}
+
+.oidc-profile-actions {
+    flex: 0 0 auto;
+}
+
+.oidc-provider-setup {
+    align-items: center;
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+}
+
+.oidc-provider-setup > .bootstrap-select {
+    width: auto !important;
+}
+
+.oidc-dialog-large select.form-control {
+    height: auto;
+    line-height: 1.4;
+    min-height: 2.7em;
+    padding-bottom: 0.5em;
+    padding-top: 0.5em;
+}
+
+/* Tokenize2's fallback stylesheet is loaded after this one and assumes a light
+ * page. The stronger form-scoped selectors keep the generated control on the
+ * surrounding OPNsense palette without guessing which theme supplied it. */
+.auth_openidconnect .tokenize > .tokens-container {
+    background-color: transparent;
+    color: inherit;
+}
+
+.auth_openidconnect .tokenize > .tokens-container > .token:not(.pending-delete) {
+    background-color: rgba(127, 127, 127, 0.14);
+    border-color: rgba(127, 127, 127, 0.35);
+    color: inherit;
+}
+
+.auth_openidconnect .tokenize > .tokens-container > .placeholder,
+.auth_openidconnect .tokenize > .tokens-container > .token-search,
+.auth_openidconnect .tokenize > .tokens-container > .token-search > input {
+    border-color: transparent;
+    color: inherit;
+}
+
+.oidc-dialog-large .modal-dialog {
+    max-width: 1400px;
+    width: 94%;
+}
+
+.oidc-dialog-resizable .modal-content {
+    max-height: 94vh;
+    max-width: 96vw;
+    min-height: 24rem;
+    min-width: 44rem;
+    overflow: auto;
+    resize: both;
+}
+
+.oidc-probe-summary {
+    align-items: center;
+    border-bottom: 1px solid #ddd;
+    display: flex;
+    gap: 0.8rem;
+    margin-bottom: 0;
+    padding: 0.25rem 0 1.15rem;
+}
+
+.oidc-probe-summary .label,
+.oidc-probe-check-actions .label {
+    align-items: center;
+    display: inline-flex;
+    font-size: 0.85em;
+    gap: 0.35rem;
+    padding: 0.4em 0.65em;
+}
+
+.oidc-probe-section-title {
+    font-size: 1.1em;
+    margin: 1.4rem 0 0.35rem;
+}
+
+.oidc-probe-section-heading {
+    border-top: 1px solid #ccc;
+    margin-top: 1.5rem;
+    padding-top: 0.25rem;
+}
+
+.oidc-probe-section-heading p {
+    margin: 0 0 0.5rem;
+}
+
+.oidc-probe-unsupported .oidc-probe-check {
+    color: #666;
+}
+
+.oidc-probe-check {
+    border-bottom: 1px solid #e5e5e5;
+    padding: 1.15rem 0;
+}
+
+.oidc-probe-check-grid {
+    align-items: center;
+    display: grid;
+    gap: 1.25rem;
+    grid-template-columns: minmax(17rem, 1.4fr) minmax(10rem, 1fr) 12rem;
+}
+
+.oidc-probe-check h4 {
+    font-size: 1em;
+    margin: 0 0 0.35rem;
+}
+
+.oidc-probe-check-value {
+    line-height: 1.5;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.oidc-probe-check-actions {
+    align-items: center;
+    display: grid;
+    gap: 0.4rem;
+    grid-template-columns: minmax(8.5rem, 1fr) 2.25rem;
+    white-space: nowrap;
+}
+
+.oidc-probe-check-actions .label {
+    justify-content: center;
+    width: 100%;
+}
+
+.oidc-probe-info {
+    font-size: 1.2em;
+    grid-column: 2;
+    line-height: 1;
+    padding: 0.25rem 0.45rem;
+    width: 2.25rem;
+}
+
+.oidc-probe-check-details {
+    background: #f7f7f7;
+    border-left: 3px solid #bbb;
+    margin-top: 1rem;
+    padding: 0.8rem 1rem;
+}
+
+.oidc-probe-check-details p {
+    margin: 0;
+}
+
+.oidc-probe-check-details p + p {
+    margin-top: 0.45rem;
+}
+
+.oidc-probe-facts {
+    border-top: 1px solid #ddd;
+    margin-top: 0.75rem;
+    padding-top: 0.65rem;
+}
+
+.oidc-manager-toolbar {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    justify-content: space-between;
+    margin-bottom: 1.25rem;
+}
+
+.oidc-manager-toolbar h4 {
+    margin: 0;
+}
+
+.oidc-manager-actions {
+    display: flex;
+}
+
+.oidc-icon-button {
+    align-items: center;
+    display: inline-flex;
+    gap: 0.35em;
+}
+
+.oidc-icon-button > .fa {
+    flex: 0 0 auto;
+}
+
+.oidc-binding-actions,
+.oidc-binding-actions .btn-group {
+    white-space: nowrap;
+}
+
+.oidc-binding-editor {
+    margin: 0 auto;
+    max-width: 64rem;
+    padding: 0.25rem 0 1rem;
+}
+
+.oidc-binding-caution {
+    line-height: 1.5;
+    margin-bottom: 1.5rem;
+}
+
+.oidc-binding-editor .form-group {
+    margin-bottom: 1.4rem;
+}
+
+.oidc-binding-editor-actions,
+.oidc-approval-actions {
+    display: inline-flex;
+    gap: 0.65rem;
+}
+
+.oidc-binding-result {
+    margin-bottom: 0.75rem;
+}
+
+.oidc-approval-card .form-inline {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+}
+
+.oidc-approval-card .form-inline select.form-control {
+    flex: 1 1 22rem;
+}
+
+.oidc-check-connector {
+    border-top: 1px solid currentColor;
+    display: inline-block;
+    height: 0;
+    margin: 0 0.15rem;
+    position: relative;
+    width: 1.2rem;
+}
+
+.oidc-check-connector::after {
+    border-bottom: 3px solid transparent;
+    border-left: 5px solid currentColor;
+    border-top: 3px solid transparent;
+    content: "";
+    position: absolute;
+    right: -1px;
+    top: -3px;
+}
+
+@media (max-width: 767px) {
+    .oidc-endpoint-row {
+        grid-template-columns: minmax(0, 1fr) auto;
+    }
+
+    .oidc-endpoint-name {
+        grid-column: 1;
+    }
+
+    .oidc-endpoint-value {
+        grid-column: 1 / -1;
+        grid-row: 2;
+    }
+
+    .oidc-endpoint-copy {
+        grid-column: 2;
+        grid-row: 1;
+    }
+
+    .oidc-profile-summary {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .oidc-profile-restore {
+        width: 100%;
+    }
+}
+
+@media (max-width: 520px) {
+    .oidc-form-actions {
+        align-items: stretch;
+    }
+
+    .oidc-provider-setup {
+        width: 100%;
+    }
+
+    .oidc-provider-setup > .bootstrap-select {
+        width: 100% !important;
+    }
+
+    .oidc-dialog-large .modal-dialog {
+        margin: 1rem auto;
+        width: 96%;
+    }
+
+    .oidc-dialog-resizable .modal-content {
+        min-height: 0;
+        min-width: 0;
+        resize: none;
+    }
+
+    .oidc-probe-check-grid {
+        gap: 0.7rem;
+        grid-template-columns: 1fr auto;
+    }
+
+    .oidc-probe-check-value {
+        grid-column: 1 / -1;
+        grid-row: 2;
+    }
+
+    .oidc-probe-check-actions {
+        grid-column: 2;
+        grid-row: 1;
+    }
+
+    .oidc-check-flow {
+        align-items: flex-start;
+    }
+}

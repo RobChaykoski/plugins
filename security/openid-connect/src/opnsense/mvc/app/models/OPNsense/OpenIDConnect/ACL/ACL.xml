@@ -1,0 +1,60 @@
+<?xml version="1.0"?>
+<!--
+    Identity management extends core's existing System: Authentication Servers
+    privilege. Core's default pluggable ACL merge replaces duplicate identifiers, so
+    ACL.php deliberately appends this API pattern instead.
+
+    Discovery and the live health probe read a provider chosen in the unfinished form.
+    They make this firewall fetch an address somebody chose, which is why they share a
+    privilege of their own. Provider setup is separate too: it performs no network
+    request, but only a delegated server administrator should generate security
+    configuration intended for another system. Shared Signals stream management
+    is separate because it mutates an external transmitter and sends the saved
+    management credential. The read-only health endpoint
+    extends the existing authentication-server privilege and reveals only cache
+    states and timestamps. The lifecycle test starts the same provider redirect as a
+    login and may later start provider logout, but only after authenticated,
+    CSRF-protected requests and without granting a local session at its callback.
+
+    The endpoints under api/openidconnect/auth/ are deliberately NOT listed. They answer before
+    anyone is signed in and decline the session check themselves; what protects them is
+    the state and the nonce this firewall issued, not a privilege.
+
+    Without this file these endpoints are reachable by administrators alone, because
+    core denies a page no ACL entry matches. That works, but it leaves most of the rule
+    implicit and nowhere to be seen under System > Access > Groups.
+-->
+<acl>
+    <page-system-openidconnect-discovery>
+        <name>System: Access: Servers: OpenID Connect discovery</name>
+        <patterns>
+            <pattern>api/openidconnect/discovery/*</pattern>
+            <pattern>api/openidconnect/health/probe</pattern>
+        </patterns>
+    </page-system-openidconnect-discovery>
+    <page-system-openidconnect-setup>
+        <name>System: Access: Servers: OpenID Connect provider setup</name>
+        <patterns>
+            <pattern>api/openidconnect/setup/*</pattern>
+        </patterns>
+    </page-system-openidconnect-setup>
+    <page-system-openidconnect-test>
+        <name>System: Access: Servers: OpenID Connect lifecycle test</name>
+        <patterns>
+            <pattern>api/openidconnect/test/*</pattern>
+        </patterns>
+    </page-system-openidconnect-test>
+    <page-system-openidconnect-ssf-management>
+        <name>System: Access: Servers: OpenID Connect Shared Signals management</name>
+        <patterns>
+            <pattern>api/openidconnect/ssfsetup/*</pattern>
+        </patterns>
+    </page-system-openidconnect-ssf-management>
+    <page-system-authservers>
+        <name>System: Authentication Servers</name>
+        <patterns>
+            <pattern>api/openidconnect/approval/*</pattern>
+            <pattern>api/openidconnect/health/status</pattern>
+        </patterns>
+    </page-system-authservers>
+</acl>

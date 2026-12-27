@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192" role="img">
+  <title>Cisco Duo</title>
+  <defs>
+    <mask id="duo-cutout">
+      <circle cx="96" cy="96" r="96" fill="#fff"/>
+      <path fill="#000" d="M54 49h42c29 0 52 19 54 44H54zm0 50h96c-2 25-25 44-54 44H54z"/>
+    </mask>
+  </defs>
+  <circle cx="96" cy="96" r="96" fill="#74bf4b" mask="url(#duo-cutout)"/>
+</svg>

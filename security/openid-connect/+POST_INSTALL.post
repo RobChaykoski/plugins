@@ -1,0 +1,2 @@
+rm -f /var/lib/php/tmp/opnsense_acl_cache.json /tmp/opnsense_acl_cache.json
+/usr/local/sbin/pluginctl -s cron restart

@@ -1,0 +1,11 @@
+<!-- Modified from Dashboard Icons (Apache-2.0) for normalized single-colour rendering. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img">
+  <title>Oracle</title>
+  <defs>
+    <mask id="oracle-cutout">
+      <rect width="32" height="32" rx="6" fill="#fff"/>
+      <path fill="none" stroke="#000" stroke-width="3.2" d="M10 8a8 8 0 1 0 0 16h12a8 8 0 1 0 0-16z"/>
+    </mask>
+  </defs>
+  <rect width="32" height="32" rx="6" fill="#c74634" mask="url(#oracle-cutout)"/>
+</svg>

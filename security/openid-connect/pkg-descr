@@ -1,0 +1,15 @@
+OpenID Connect sign-in for the OPNsense web interface.
+
+Adds a "Login with ..." entry to the login page and turns a successful
+OpenID Connect authorization-code exchange into a web interface session.
+Local username/password sign-in remains available as the break-glass path.
+
+Privileges stay local: identities are bound to local OPNsense accounts and
+local ACLs decide what they may do. The plugin supports authentik, Keycloak,
+Microsoft Entra ID and generic OpenID Connect providers, including PKCE,
+audience/issuer/nonce validation, provider logout/security-event handling
+and a compatibility watchdog.
+
+Vendored from https://github.com/jpawlowski/opnsense-openid-connect at
+commit 5ec882170b986b8964e2781effa1cf88ba5e07fe (BSD-2-Clause; bundled
+provider icons are Apache-2.0).
