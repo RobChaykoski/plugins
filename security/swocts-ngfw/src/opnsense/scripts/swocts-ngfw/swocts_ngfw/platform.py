@@ -697,6 +697,10 @@ def fetch_gophish(client: PlatformHttp, source: dict[str, Any], opts: dict[str, 
             campaigns = items
     if not counts and warnings:
         raise PlatformError("; ".join(warnings))
+    def _nonzero_date(value: Any) -> str:
+        text = _safe_text(value, 40)
+        return "" if text.startswith("0001-01-01") else text
+
     for camp in campaigns:
         status = _safe_text(_first(camp, "status"), 80)
         low = status.lower()
@@ -711,17 +715,20 @@ def fetch_gophish(client: PlatformHttp, source: dict[str, Any], opts: dict[str, 
         template = camp.get("template") if isinstance(camp.get("template"), dict) else {}
         page = camp.get("page") if isinstance(camp.get("page"), dict) else {}
         groups = camp.get("groups") if isinstance(camp.get("groups"), list) else []
+        created = _nonzero_date(_first(camp, "created_date"))
+        launched = _nonzero_date(_first(camp, "launch_date"))
+        completed = _nonzero_date(_first(camp, "completed_date"))
         events.append(_event(
-            ts=str(_first(camp, "completed_date", "launch_date", "created_date", default=now))[:32] or now,
+            ts=completed or launched or created or now,
             source="gophish", kind="phishing-campaign", category="phishing",
             action=action, severity="info",
             signature=_safe_text(_first(camp, "name", default="campaign")),
             signature_id=_safe_text(_first(camp, "id")),
             metadata={
                 "platform": "gophish", "status": status,
-                "created_date": _safe_text(_first(camp, "created_date")),
-                "launch_date": _safe_text(_first(camp, "launch_date")),
-                "completed_date": _safe_text(_first(camp, "completed_date")),
+                "created_date": created,
+                "launch_date": launched,
+                "completed_date": completed,
                 "template": _safe_text(_first(template, "name")),
                 "page": _safe_text(_first(page, "name")),
                 "group_count": len(groups),
