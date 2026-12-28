@@ -1,0 +1,107 @@
+<form>
+    <field>
+        <type>header</type>
+        <label>SWOCTS NGFW — Community Open-Source Edition</label>
+        <static>true</static>
+    </field>
+    <field>
+        <id>swoctsngfw.general.enabled</id>
+        <label>Enable SWOCTS NGFW</label>
+        <type>checkbox</type>
+        <help>Enable the SWOCTS NGFW policy/telemetry layer. Phase 1 compiles reviewable artifacts only; it does not apply live firewall/DNS/Suricata changes.</help>
+    </field>
+    <field>
+        <id>swoctsngfw.general.mode</id>
+        <label>Enforcement mode</label>
+        <type>dropdown</type>
+        <help>Alert only generates alert rules and never blocks. Block compiles RPZ, pf table data and Suricata drop rules for later apply phases.</help>
+    </field>
+    <field>
+        <id>swoctsngfw.general.policy_file</id>
+        <label>Policy file</label>
+        <type>text</type>
+        <help>Absolute path to the SWOCTS NGFW policy JSON file on the firewall.</help>
+    </field>
+    <field>
+        <id>swoctsngfw.general.output_dir</id>
+        <label>Compiled output directory</label>
+        <type>text</type>
+        <help>Directory where compiled artifacts and manifest.json are written for review.</help>
+    </field>
+    <field>
+        <id>swoctsngfw.general.apply_enabled</id>
+        <label>Enable staged apply and rollback</label>
+        <type>checkbox</type>
+        <advanced>true</advanced>
+        <help>Allow copying verified compiled artifacts into the staging apply directory with backups. This still does not reload live firewall/DNS/Suricata services in Phase 2.</help>
+    </field>
+    <field>
+        <id>swoctsngfw.general.apply_dir</id>
+        <label>Active staging directory</label>
+        <type>text</type>
+        <advanced>true</advanced>
+        <help>Directory where verified compiled artifacts are staged on apply. Backups are kept under &lt;output_dir&gt;/history.</help>
+    </field>
+    <field>
+        <id>swoctsngfw.general.live_apply_enabled</id>
+        <label>Enable approved live apply hooks</label>
+        <type>checkbox</type>
+        <advanced>true</advanced>
+        <help>Requires a fresh approval token bound to the reviewed compile/diff and runs only the explicit reload commands below. Keep disabled until the apply path is validated on the target.</help>
+    </field>
+    <field>
+        <id>swoctsngfw.general.reload_commands</id>
+        <label>Reload commands (separate with |)</label>
+        <type>text</type>
+        <advanced>true</advanced>
+        <help>Example: /usr/local/sbin/configctl unbound reload|/usr/local/sbin/configctl ids reload. Commands run without a shell and only after an approved live apply.</help>
+    </field>
+    <field>
+        <id>swoctsngfw.general.catalog_file</id>
+        <label>Application catalog file</label>
+        <type>text</type>
+        <advanced>true</advanced>
+        <help>Absolute path to the apps/categories JSON catalog.</help>
+    </field>
+    <field>
+        <id>swoctsngfw.general.management_allow</id>
+        <label>Protected management CIDRs</label>
+        <type>text</type>
+        <help>Comma-separated CIDRs that must never be blocked (for example the firewall management address). Used as a safety net when compiling policies.</help>
+    </field>
+    <field>
+        <id>swoctsngfw.general.telemetry_interval</id>
+        <label>Telemetry interval (seconds)</label>
+        <type>text</type>
+        <advanced>true</advanced>
+        <help>Polling interval for future controller/telemetry collection (30–86400 seconds).</help>
+    </field>
+    <field>
+        <id>swoctsngfw.general.rpz_apply</id>
+        <label>Apply compiled RPZ to Unbound (future phase)</label>
+        <type>checkbox</type>
+        <advanced>true</advanced>
+        <help>Reserved for Phase 2; ignored in Phase 1 preview mode.</help>
+    </field>
+    <field>
+        <id>swoctsngfw.general.ids_rules</id>
+        <label>Generate SWOCTS Suricata rules</label>
+        <type>checkbox</type>
+        <advanced>true</advanced>
+        <help>Include generated SWOCTS NGFW rules in the compiled artifact set.</help>
+    </field>
+    <field>
+        <id>swoctsngfw.general.controller_url</id>
+        <label>Controller URL</label>
+        <type>text</type>
+        <advanced>true</advanced>
+        <help>Optional HTTPS URL of the SWOCTS Console/controller for Phase 2 telemetry and policy sync.</help>
+    </field>
+    <field>
+        <id>swoctsngfw.general.controller_token</id>
+        <label>Controller token</label>
+        <type>password</type>
+        <advanced>true</advanced>
+        <help>Optional least-privilege token for the controller API. Stored in the OPNsense configuration.</help>
+    </field>
+</form>

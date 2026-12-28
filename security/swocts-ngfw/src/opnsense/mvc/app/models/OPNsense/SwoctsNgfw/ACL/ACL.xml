@@ -1,0 +1,9 @@
+<acl>
+    <page-services-swoctsngfw>
+        <name>Services: SWOCTS NGFW</name>
+        <patterns>
+            <pattern>ui/swoctsngfw/*</pattern>
+            <pattern>api/swoctsngfw/*</pattern>
+        </patterns>
+    </page-services-swoctsngfw>
+</acl>

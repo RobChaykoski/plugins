@@ -1,0 +1,7 @@
+<menu>
+    <Services>
+        <SwoctsNgfw VisibleName="SWOCTS NGFW" cssClass="fa fa-bolt fa-fw">
+            <Settings order="10" url="/ui/swoctsngfw/"/>
+        </SwoctsNgfw>
+    </Services>
+</menu>

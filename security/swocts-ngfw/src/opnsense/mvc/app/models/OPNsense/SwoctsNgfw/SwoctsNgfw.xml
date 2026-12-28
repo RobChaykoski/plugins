@@ -1,0 +1,86 @@
+<model>
+    <mount>//OPNsense/SwoctsNgfw</mount>
+    <description>SWOCTS NGFW settings</description>
+    <version>1.0.0</version>
+    <items>
+        <general>
+            <enabled type="BooleanField">
+                <Default>0</Default>
+                <Required>Y</Required>
+            </enabled>
+            <mode type="OptionField">
+                <Default>alert</Default>
+                <Required>Y</Required>
+                <OptionValues>
+                    <alert>Alert only (compile preview / IDS alert rules)</alert>
+                    <block>Block (enforce RPZ, pf tables and Suricata drop rules)</block>
+                </OptionValues>
+            </mode>
+            <policy_file type="TextField">
+                <Default>/usr/local/etc/swocts-ngfw/policy.json</Default>
+                <Required>Y</Required>
+                <Mask>/^\/[A-Za-z0-9._\/-]+$/</Mask>
+                <ValidationMessage>Policy file must be an absolute path using letters, digits, dots, underscores, slashes and hyphens.</ValidationMessage>
+            </policy_file>
+            <output_dir type="TextField">
+                <Default>/var/db/swocts-ngfw</Default>
+                <Required>Y</Required>
+                <Mask>/^\/[A-Za-z0-9._\/-]+$/</Mask>
+                <ValidationMessage>Output directory must be an absolute path.</ValidationMessage>
+            </output_dir>
+            <catalog_file type="TextField">
+                <Default>/usr/local/opnsense/scripts/swocts-ngfw/data/apps.json</Default>
+                <Required>Y</Required>
+                <Mask>/^\/[A-Za-z0-9._\/-]+$/</Mask>
+                <ValidationMessage>Catalog file must be an absolute path.</ValidationMessage>
+            </catalog_file>
+            <apply_enabled type="BooleanField">
+                <Default>0</Default>
+                <Required>N</Required>
+            </apply_enabled>
+            <apply_dir type="TextField">
+                <Default>/var/db/swocts-ngfw/active</Default>
+                <Required>Y</Required>
+                <Mask>/^\/[A-Za-z0-9._\/-]+$/</Mask>
+                <ValidationMessage>Apply directory must be an absolute path.</ValidationMessage>
+            </apply_dir>
+            <live_apply_enabled type="BooleanField">
+                <Default>0</Default>
+                <Required>N</Required>
+            </live_apply_enabled>
+            <reload_commands type="TextField">
+                <Required>N</Required>
+                <Mask>/^[A-Za-z0-9._\/| -]*$/</Mask>
+                <ValidationMessage>Reload commands may contain letters, digits, dots, slashes, pipes, underscores, spaces and hyphens; separate commands with |.</ValidationMessage>
+            </reload_commands>
+            <management_allow type="TextField">
+                <Default>172.16.16.99/32</Default>
+                <Required>N</Required>
+                <ValidationMessage>Comma-separated protected management CIDRs.</ValidationMessage>
+            </management_allow>
+            <telemetry_interval type="IntegerField">
+                <Default>300</Default>
+                <Required>Y</Required>
+                <MinimumValue>30</MinimumValue>
+                <MaximumValue>86400</MaximumValue>
+                <ValidationMessage>Telemetry interval must be between 30 and 86400 seconds.</ValidationMessage>
+            </telemetry_interval>
+            <rpz_apply type="BooleanField">
+                <Default>0</Default>
+                <Required>N</Required>
+            </rpz_apply>
+            <ids_rules type="BooleanField">
+                <Default>1</Default>
+                <Required>N</Required>
+            </ids_rules>
+            <controller_url type="UrlField">
+                <Required>N</Required>
+            </controller_url>
+            <controller_token type="TextField">
+                <Required>N</Required>
+                <Mask>/^[A-Za-z0-9._~+\/=-]*$/</Mask>
+                <ValidationMessage>Controller token contains unsupported characters.</ValidationMessage>
+            </controller_token>
+        </general>
+    </items>
+</model>

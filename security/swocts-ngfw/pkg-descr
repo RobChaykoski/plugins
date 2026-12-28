@@ -1,0 +1,12 @@
+SWOCTS NGFW — free/open-source next-generation firewall control layer.
+
+Phase 1 provides the on-box policy/status plugin skeleton and the Python
+library that normalizes Suricata EVE, ntopng, CrowdSec and Wazuh telemetry,
+classifies applications/categories, evaluates and compiles policy to
+reviewable artifacts (Unbound RPZ zone, pf table data, generated Suricata
+rules), and produces JSON/HTML/CSV reports with SHA-256 provenance.
+
+Compiled artifacts are written to the configured output directory for review
+and are not applied to live firewall/DNS/Suricata configuration in Phase 1.
+
+WWW: https://swocts.com/

@@ -1,0 +1,146 @@
+{
+  "version": 1,
+  "description": "SWOCTS NGFW community application/category catalog (curated subset; extend with feeds in later phases).",
+  "categories": {
+    "social-media": {
+      "risk": "medium",
+      "description": "Social networking and content sharing",
+      "apps": ["facebook", "instagram", "tiktok", "snapchat", "x", "twitter", "linkedin", "reddit", "pinterest"],
+      "domains": ["facebook.com", "fbcdn.net", "instagram.com", "tiktok.com", "snapchat.com", "x.com", "twitter.com", "linkedin.com", "reddit.com", "pinterest.com"]
+    },
+    "streaming": {
+      "risk": "low",
+      "description": "Video, music and live streaming",
+      "apps": ["youtube", "netflix", "twitch", "spotify", "disneyplus", "primevideo", "hulu"],
+      "domains": ["youtube.com", "googlevideo.com", "netflix.com", "nflxvideo.net", "twitch.tv", "spotify.com", "disneyplus.com", "primevideo.com", "hulu.com"]
+    },
+    "cloud-storage": {
+      "risk": "high",
+      "description": "File sharing and cloud storage (data exfiltration risk)",
+      "apps": ["dropbox", "google-drive", "onedrive", "sharepoint", "box", "mega", "wetransfer"],
+      "domains": ["dropbox.com", "drive.google.com", "docs.google.com", "onedrive.live.com", "sharepoint.com", "box.com", "mega.nz", "wetransfer.com"]
+    },
+    "ai-services": {
+      "risk": "medium",
+      "description": "Generative AI and model hosting services",
+      "apps": ["chatgpt", "openai", "claude", "anthropic", "gemini", "copilot", "huggingface", "perplexity", "midjourney"],
+      "domains": ["openai.com", "chatgpt.com", "anthropic.com", "claude.ai", "gemini.google.com", "copilot.microsoft.com", "huggingface.co", "perplexity.ai", "midjourney.com"]
+    },
+    "remote-access": {
+      "risk": "high",
+      "description": "Remote control, tunnels and mesh VPN tools",
+      "apps": ["teamviewer", "anydesk", "logmein", "screenconnect", "rustdesk", "ngrok", "tailscale", "zerotier"],
+      "domains": ["teamviewer.com", "anydesk.com", "logmein.com", "screenconnect.com", "rustdesk.com", "ngrok.io", "ngrok.com", "tailscale.com", "zerotier.com"]
+    },
+    "messaging": {
+      "risk": "low",
+      "description": "Messaging and collaboration",
+      "apps": ["whatsapp", "telegram", "signal", "discord", "slack", "teams", "zoom", "webex"],
+      "domains": ["whatsapp.com", "whatsapp.net", "telegram.org", "signal.org", "discord.com", "slack.com", "teams.microsoft.com", "zoom.us", "webex.com"]
+    },
+    "email": {
+      "risk": "medium",
+      "description": "Webmail and mail submission",
+      "apps": ["gmail", "outlook", "protonmail"],
+      "domains": ["mail.google.com", "imap.gmail.com", "smtp.gmail.com", "outlook.office365.com", "office365.com", "protonmail.com"]
+    },
+    "gaming": {
+      "risk": "low",
+      "description": "Gaming platforms and stores",
+      "apps": ["steam", "epicgames", "riotgames", "ea", "battlenet", "roblox", "minecraft"],
+      "domains": ["steampowered.com", "steamcommunity.com", "epicgames.com", "riotgames.com", "ea.com", "battle.net", "roblox.com", "minecraft.net"]
+    },
+    "adult": {
+      "risk": "high",
+      "description": "Adult content",
+      "apps": ["adult"],
+      "domains": ["pornhub.com", "xvideos.com", "onlyfans.com", "stripchat.com"]
+    },
+    "malicious": {
+      "risk": "critical",
+      "description": "Reserved test/malicious domains and feeds (replace/extend from threat feeds in production)",
+      "apps": ["malware", "phishing", "c2"],
+      "domains": ["malware.test", "phishing.test", "c2.test"]
+    },
+    "code-hosting": {
+      "risk": "medium",
+      "description": "Source code hosting, repositories and CI/CD control planes (IP and secret exposure risk)",
+      "apps": ["github", "gitlab", "bitbucket"],
+      "domains": ["github.com", "api.github.com", "gitlab.com", "bitbucket.org"]
+    },
+    "identity": {
+      "risk": "high",
+      "description": "Identity providers, SSO and directory administration (account takeover risk)",
+      "apps": ["okta", "authentik", "entra-id", "microsoft-365"],
+      "domains": ["okta.com", "auth.swocts.com", "login.microsoftonline.com", "graph.microsoft.com"]
+    },
+    "cloud-infrastructure": {
+      "risk": "high",
+      "description": "Cloud infrastructure, DNS and edge control planes (misconfiguration and takeover risk)",
+      "apps": ["cloudflare", "aws", "azure", "gcp"],
+      "domains": ["api.cloudflare.com", "cloudflare.com", "aws.amazon.com", "azure.com", "cloud.google.com"]
+    },
+    "productivity": {
+      "risk": "medium",
+      "description": "Productivity suites, documents and collaboration clouds (data exfiltration risk)",
+      "apps": ["google-workspace", "microsoft-365", "nextcloud"],
+      "domains": ["workspace.google.com", "admin.google.com", "admin.microsoft.com", "nextcloud.com"]
+    }
+  },
+  "domain_apps": {
+    "docs.google.com": "google-drive",
+    "drive.google.com": "google-drive",
+    "mail.google.com": "gmail",
+    "imap.gmail.com": "gmail",
+    "smtp.gmail.com": "gmail",
+    "outlook.office365.com": "outlook",
+    "teams.microsoft.com": "teams",
+    "chatgpt.com": "chatgpt",
+    "openai.com": "openai",
+    "claude.ai": "claude",
+    "anthropic.com": "anthropic",
+    "gemini.google.com": "gemini",
+    "copilot.microsoft.com": "copilot",
+    "huggingface.co": "huggingface",
+    "perplexity.ai": "perplexity",
+    "midjourney.com": "midjourney",
+    "googlevideo.com": "youtube",
+    "nflxvideo.net": "netflix",
+    "fbcdn.net": "facebook",
+    "whatsapp.net": "whatsapp",
+    "steamcommunity.com": "steam",
+    "steampowered.com": "steam"
+  },
+  "category_aliases": {
+    "social media": "social-media",
+    "social networking": "social-media",
+    "social-networking": "social-media",
+    "streaming media": "streaming",
+    "video streaming": "streaming",
+    "cloud storage": "cloud-storage",
+    "file sharing": "cloud-storage",
+    "file-sharing": "cloud-storage",
+    "ai services": "ai-services",
+    "artificial intelligence": "ai-services",
+    "generative ai": "ai-services",
+    "remote access": "remote-access",
+    "remote-access": "remote-access",
+    "remote administration": "remote-access",
+    "instant messaging": "messaging",
+    "chat": "messaging",
+    "webmail": "email",
+    "games": "gaming",
+    "adult content": "adult",
+    "pornography": "adult",
+    "malware command and control activity detected": "malicious",
+    "malware command and control": "malicious",
+    "command and control": "malicious",
+    "trojan activity": "malicious",
+    "phishing": "malicious",
+    "exploit": "malicious",
+    "botnet": "malicious",
+    "not suspicious traffic": "uncategorized",
+    "unknown": "uncategorized",
+    "misc activity": "uncategorized"
+  }
+}

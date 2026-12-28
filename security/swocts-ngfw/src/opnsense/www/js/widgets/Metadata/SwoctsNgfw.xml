@@ -1,0 +1,16 @@
+<metadata>
+    <swoctsngfw>
+        <filename>SwoctsNgfw.js</filename>
+        <link>/ui/swoctsngfw/</link>
+        <endpoints>
+            <endpoint>/api/swoctsngfw/status/*</endpoint>
+        </endpoints>
+        <translations>
+            <title>SWOCTS NGFW</title>
+            <policy>Policy</policy>
+            <blocks>Blocked domains</blocks>
+            <rules>Generated rules</rules>
+            <staging>Staged apply</staging>
+        </translations>
+    </swoctsngfw>
+</metadata>

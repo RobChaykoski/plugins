@@ -1,0 +1,205 @@
+{
+  "schema": "swocts-ngfw-cloud-connectors-v1",
+  "description": "Curated read-only cloud/SaaS connectors driven by public OpenAPI descriptions (and one Google Discovery document). Only GET/HEAD operations are allowed by the sync engine.",
+  "references": {
+    "openapi_tools": "https://openapi.tools/",
+    "note": "openapi.tools is a curated directory of OpenAPI tooling (parsers, validators, security scanners, mock servers, MCP, gateways, docs). Provider API descriptions come from vendor OpenAPI repositories; use openapi.tools to pick verification/mocking/documentation tooling."
+  },
+  "connectors": [
+    {
+      "id": "github",
+      "name": "GitHub",
+      "vendor": "GitHub (Microsoft)",
+      "category": "code-hosting",
+      "app": "github",
+      "domain": "github.com",
+      "risk": "medium",
+      "base_url": "https://api.github.com",
+      "spec_url": "https://raw.githubusercontent.com/github/rest-api-description/main/descriptions/api.github.com/api.github.com.json",
+      "spec_format": "openapi",
+      "auth": {
+        "type": "bearer",
+        "env": "GITHUB_TOKEN",
+        "scopes": ["read:org", "repo:read", "read:audit_log"]
+      },
+      "data_classes": ["organizations", "repositories", "members", "audit-log"],
+      "operations": [
+        {"id": "organizations", "method": "GET", "path": "/user/orgs", "resource": "organizations", "summary": "Organizations for the authenticated user", "default_query": {"per_page": 100}},
+        {"id": "org-repos", "method": "GET", "path": "/orgs/{org}/repos", "resource": "repositories", "summary": "Repositories for an organization", "required_params": ["org"], "default_query": {"per_page": 100}},
+        {"id": "org-members", "method": "GET", "path": "/orgs/{org}/members", "resource": "users", "summary": "Members of an organization", "required_params": ["org"], "default_query": {"per_page": 100}},
+        {"id": "org-audit-log", "method": "GET", "path": "/orgs/{org}/audit-log", "resource": "audit-log", "summary": "Organization audit log events", "required_params": ["org"], "default_query": {"per_page": 100}}
+      ]
+    },
+    {
+      "id": "microsoft-graph",
+      "name": "Microsoft Graph",
+      "vendor": "Microsoft 365 / Entra ID",
+      "category": "identity",
+      "app": "microsoft-365",
+      "domain": "graph.microsoft.com",
+      "risk": "high",
+      "base_url": "https://graph.microsoft.com/v1.0",
+      "spec_url": "https://raw.githubusercontent.com/microsoftgraph/msgraph-metadata/master/openapi/v1.0/openapi.yaml",
+      "spec_format": "openapi",
+      "auth": {
+        "type": "bearer",
+        "env": "MS_GRAPH_TOKEN",
+        "scopes": ["User.Read.All", "Group.Read.All", "Device.Read.All", "Application.Read.All", "AuditLog.Read.All"]
+      },
+      "data_classes": ["users", "groups", "devices", "applications", "sign-in-audit", "directory-audit"],
+      "operations": [
+        {"id": "users", "method": "GET", "path": "/users", "resource": "users", "summary": "Directory users", "default_query": {"$top": 999}},
+        {"id": "groups", "method": "GET", "path": "/groups", "resource": "groups", "summary": "Directory groups", "default_query": {"$top": 999}},
+        {"id": "devices", "method": "GET", "path": "/devices", "resource": "devices", "summary": "Registered devices", "default_query": {"$top": 999}},
+        {"id": "applications", "method": "GET", "path": "/applications", "resource": "applications", "summary": "Application registrations", "default_query": {"$top": 999}},
+        {"id": "sign-ins", "method": "GET", "path": "/auditLogs/signIns", "resource": "audit-log", "summary": "Sign-in audit events", "default_query": {"$top": 1000}},
+        {"id": "directory-audits", "method": "GET", "path": "/auditLogs/directoryAudits", "resource": "audit-log", "summary": "Directory audit events", "default_query": {"$top": 1000}}
+      ]
+    },
+    {
+      "id": "google-workspace",
+      "name": "Google Workspace Admin",
+      "vendor": "Google",
+      "category": "productivity",
+      "app": "google-workspace",
+      "domain": "admin.google.com",
+      "risk": "medium",
+      "base_url": "https://admin.googleapis.com/admin/directory/v1",
+      "spec_url": "https://admin.googleapis.com/$discovery/rest?version=directory_v1",
+      "spec_format": "google-discovery",
+      "auth": {
+        "type": "bearer",
+        "env": "GOOGLE_WORKSPACE_TOKEN",
+        "scopes": ["admin.directory.user.readonly", "admin.directory.group.readonly", "admin.directory.domain.readonly", "admin.directory.device.chromeos.readonly"]
+      },
+      "data_classes": ["users", "groups", "domains", "mobile-devices"],
+      "operations": [
+        {"id": "users", "method": "GET", "path": "/users", "resource": "users", "summary": "Directory users", "default_query": {"customer": "my_customer", "maxResults": 200}},
+        {"id": "groups", "method": "GET", "path": "/groups", "resource": "groups", "summary": "Directory groups", "default_query": {"customer": "my_customer", "maxResults": 200}},
+        {"id": "domains", "method": "GET", "path": "/domains", "resource": "domains", "summary": "Verified domains", "default_query": {"customer": "my_customer"}},
+        {"id": "mobile-devices", "method": "GET", "path": "/customer/{customerId}/devices/mobile", "resource": "devices", "summary": "Mobile devices", "required_params": ["customerId"], "default_query": {"maxResults": 200}}
+      ]
+    },
+    {
+      "id": "okta",
+      "name": "Okta Admin",
+      "vendor": "Okta",
+      "category": "identity",
+      "app": "okta",
+      "domain": "okta.com",
+      "risk": "high",
+      "base_url": "https://{domain}.okta.com",
+      "spec_url": "https://raw.githubusercontent.com/okta/okta-management-openapi-spec/master/dist/current/management-minimal.yaml",
+      "spec_format": "openapi",
+      "variables": ["domain"],
+      "auth": {
+        "type": "ssws",
+        "env": "OKTA_API_TOKEN",
+        "scopes": ["okta.users.read", "okta.groups.read", "okta.apps.read", "okta.logs.read"]
+      },
+      "data_classes": ["users", "groups", "applications", "system-log"],
+      "operations": [
+        {"id": "users", "method": "GET", "path": "/api/v1/users", "resource": "users", "summary": "Users", "default_query": {"limit": 200}},
+        {"id": "groups", "method": "GET", "path": "/api/v1/groups", "resource": "groups", "summary": "Groups", "default_query": {"limit": 200}},
+        {"id": "apps", "method": "GET", "path": "/api/v1/apps", "resource": "applications", "summary": "Applications", "default_query": {"limit": 200}},
+        {"id": "system-log", "method": "GET", "path": "/api/v1/logs", "resource": "audit-log", "summary": "System log events", "default_query": {"limit": 1000}}
+      ]
+    },
+    {
+      "id": "cloudflare",
+      "name": "Cloudflare",
+      "vendor": "Cloudflare",
+      "category": "cloud-infrastructure",
+      "app": "cloudflare",
+      "domain": "api.cloudflare.com",
+      "risk": "high",
+      "base_url": "https://api.cloudflare.com/client/v4",
+      "spec_url": "https://raw.githubusercontent.com/cloudflare/api-schemas/main/openapi.yaml",
+      "spec_format": "openapi",
+      "auth": {
+        "type": "bearer",
+        "env": "CLOUDFLARE_API_TOKEN",
+        "scopes": ["Account Settings:Read", "Zone:Read", "DNS:Read", "Logs:Read"]
+      },
+      "data_classes": ["accounts", "zones", "dns", "audit-log"],
+      "operations": [
+        {"id": "accounts", "method": "GET", "path": "/accounts", "resource": "accounts", "summary": "Accounts", "default_query": {"per_page": 50}},
+        {"id": "zones", "method": "GET", "path": "/zones", "resource": "zones", "summary": "Zones", "default_query": {"per_page": 50}},
+        {"id": "dns-records", "method": "GET", "path": "/zones/{zone_id}/dns_records", "resource": "dns", "summary": "DNS records", "required_params": ["zone_id"], "default_query": {"per_page": 100}},
+        {"id": "audit-logs", "method": "GET", "path": "/accounts/{account_id}/audit_logs", "resource": "audit-log", "summary": "Account audit logs", "required_params": ["account_id"], "default_query": {"per_page": 100}}
+      ]
+    },
+    {
+      "id": "authentik",
+      "name": "Authentik",
+      "vendor": "Authentik (self-hosted)",
+      "category": "identity",
+      "app": "authentik",
+      "domain": "auth.swocts.com",
+      "risk": "high",
+      "base_url": "https://auth.swocts.com",
+      "spec_url": "https://raw.githubusercontent.com/goauthentik/authentik/main/schema.yml",
+      "spec_format": "openapi",
+      "auth": {
+        "type": "bearer",
+        "env": "AUTHENTIK_TOKEN",
+        "scopes": ["authentik: read (service account)"]
+      },
+      "data_classes": ["users", "groups", "applications", "events"],
+      "operations": [
+        {"id": "users", "method": "GET", "path": "/api/v3/core/users/", "resource": "users", "summary": "Users", "default_query": {"page_size": 100}},
+        {"id": "groups", "method": "GET", "path": "/api/v3/core/groups/", "resource": "groups", "summary": "Groups", "default_query": {"page_size": 100}},
+        {"id": "applications", "method": "GET", "path": "/api/v3/core/applications/", "resource": "applications", "summary": "Applications", "default_query": {"page_size": 100}},
+        {"id": "events", "method": "GET", "path": "/api/v3/events/events/", "resource": "audit-log", "summary": "Events", "default_query": {"page_size": 100}}
+      ]
+    },
+    {
+      "id": "gitlab",
+      "name": "GitLab",
+      "vendor": "GitLab (SaaS or self-hosted)",
+      "category": "code-hosting",
+      "app": "gitlab",
+      "domain": "gitlab.com",
+      "risk": "medium",
+      "base_url": "https://gitlab.com/api/v4",
+      "spec_url": "https://gitlab.com/gitlab-org/gitlab/-/raw/master/doc/api/openapi/openapi_v2.yaml",
+      "spec_format": "openapi",
+      "auth": {
+        "type": "api_key_header",
+        "header": "PRIVATE-TOKEN",
+        "env": "GITLAB_TOKEN",
+        "scopes": ["read_user", "read_api", "read_repository", "admin (audit events only if required)"]
+      },
+      "data_classes": ["users", "groups", "projects", "audit-events"],
+      "operations": [
+        {"id": "users", "method": "GET", "path": "/users", "resource": "users", "summary": "Users", "default_query": {"per_page": 100}},
+        {"id": "groups", "method": "GET", "path": "/groups", "resource": "groups", "summary": "Groups", "default_query": {"per_page": 100}},
+        {"id": "projects", "method": "GET", "path": "/projects", "resource": "projects", "summary": "Projects", "default_query": {"per_page": 100, "membership": "true"}},
+        {"id": "audit-events", "method": "GET", "path": "/audit_events", "resource": "audit-log", "summary": "Instance audit events", "default_query": {"per_page": 100}}
+      ]
+    },
+    {
+      "id": "nextcloud",
+      "name": "Nextcloud",
+      "vendor": "Nextcloud (self-hosted)",
+      "category": "cloud-storage",
+      "app": "nextcloud",
+      "domain": "nextcloud.swocts.com",
+      "risk": "high",
+      "base_url": "https://{host}/ocs/v2.php",
+      "spec_url": "https://raw.githubusercontent.com/nextcloud/server/master/openapi.json",
+      "spec_format": "openapi",
+      "variables": ["host"],
+      "auth": {
+        "type": "basic",
+        "env": "NEXTCLOUD_BASIC_AUTH",
+        "scopes": ["admin read (provisioning API)"]
+      },
+      "data_classes": ["users", "groups"],
+      "operations": [
+        {"id": "users", "method": "GET", "path": "/cloud/users", "resource": "users", "summary": "Users", "headers": {"OCS-APIRequest": "true"}, "default_query": {"format": "json"}},
+        {"id": "groups", "method": "GET", "path": "/cloud/groups", "resource": "groups", "summary": "Groups", "headers": {"OCS-APIRequest": "true"}, "default_query": {"format": "json"}}
+      ]
+    }
+  ]
+}
