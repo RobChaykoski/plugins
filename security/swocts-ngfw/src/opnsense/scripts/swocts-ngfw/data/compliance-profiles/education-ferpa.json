@@ -1,0 +1,152 @@
+{
+  "schema": "swocts-ngfw-compliance-mapping-v1",
+  "framework": "FERPA",
+  "industry": "education",
+  "title": "FERPA-focused ? education starter profile",
+  "description": "Education/FERPA-focused perimeter starter profile; FERPA is process-oriented, so control IDs are illustrative perimeter/security mappings to align with OpenGRC controls.",
+  "open_grc_standards": [
+    "FERPA"
+  ],
+  "notes": "Education/FERPA-focused perimeter starter profile; FERPA is process-oriented, so control IDs are illustrative perimeter/security mappings to align with OpenGRC controls. This profile is a starter mapping for telemetry/evidence automation, not legal or certification advice; validate control IDs and thresholds against the organization's OpenGRC framework and compliance owner.",
+  "controls": [
+    {
+      "id": "FERPA-AC-2",
+      "title": "Access Management",
+      "description": "Identity/application access inventory supports review of who can access education records.",
+      "threshold": 1,
+      "min_distinct_sources": 1,
+      "match": {
+        "categories": [
+          "identity"
+        ]
+      },
+      "remediation": "Sync identity/application inventory read-only."
+    },
+    {
+      "id": "FERPA-AU-2",
+      "title": "Education Records Access Logging",
+      "description": "Normalized telemetry is collected from at least two sources.",
+      "threshold": 1,
+      "min_distinct_sources": 2,
+      "match": {
+        "sources": [
+          "suricata",
+          "wazuh",
+          "ntopng",
+          "crowdsec",
+          "waf",
+          "tls-inspection",
+          "cloud:*"
+        ]
+      },
+      "remediation": "Verify collector sources and record access/security events."
+    },
+    {
+      "id": "FERPA-AU-6",
+      "title": "Review of Access Logs",
+      "description": "Alerts and decisions are reviewed for unusual access/security activity.",
+      "threshold": 1,
+      "min_distinct_sources": 1,
+      "match": {
+        "actions": [
+          "alert",
+          "block",
+          "drop",
+          "deny",
+          "ban"
+        ]
+      },
+      "remediation": "Review alerts and generate periodic evidence packages."
+    },
+    {
+      "id": "FERPA-IA-2",
+      "title": "User Identification and Authentication",
+      "description": "Identity provider activity/account inventory is observed.",
+      "threshold": 1,
+      "min_distinct_sources": 1,
+      "match": {
+        "categories": [
+          "identity"
+        ]
+      },
+      "remediation": "Maintain Authentik OIDC/local admin testing and identity sync."
+    },
+    {
+      "id": "FERPA-IR-4",
+      "title": "Incident Handling",
+      "description": "Malicious/web-attack events are available for incident detection and response.",
+      "threshold": 1,
+      "min_distinct_sources": 1,
+      "match": {
+        "categories": [
+          "malicious",
+          "web-attack"
+        ]
+      },
+      "remediation": "Keep detection stack alert-first and tuned."
+    },
+    {
+      "id": "FERPA-SC-7",
+      "title": "Perimeter Protection",
+      "description": "Boundary alert/block/ban decisions are recorded.",
+      "threshold": 1,
+      "min_distinct_sources": 1,
+      "match": {
+        "actions": [
+          "alert",
+          "block",
+          "drop",
+          "deny",
+          "ban"
+        ]
+      },
+      "remediation": "Validate perimeter policy/WAF/IDS controls."
+    },
+    {
+      "id": "FERPA-SC-8",
+      "title": "Transmission Security",
+      "description": "TLS/HTTPS metadata is collected; pair with PQC verification evidence.",
+      "threshold": 1,
+      "min_distinct_sources": 1,
+      "match": {
+        "kinds": [
+          "tls"
+        ]
+      },
+      "remediation": "Collect TLS metadata and record PQC/certificate evidence."
+    },
+    {
+      "id": "FERPA-CP-9",
+      "title": "Backup",
+      "description": "Configuration/evidence backup reference is recorded.",
+      "threshold": 0,
+      "min_distinct_sources": 1,
+      "context_keys": [
+        "backup"
+      ],
+      "remediation": "Provide encrypted backup reference and restore drill evidence."
+    },
+    {
+      "id": "FERPA-CM-3",
+      "title": "Configuration Control",
+      "description": "Compiled configuration manifest is hash-verified and approval controlled.",
+      "threshold": 0,
+      "min_distinct_sources": 1,
+      "context_keys": [
+        "manifest"
+      ],
+      "remediation": "Provide verified compiled manifest."
+    },
+    {
+      "id": "FERPA-SI-7",
+      "title": "Integrity",
+      "description": "Signed release/image manifest context is recorded.",
+      "threshold": 0,
+      "min_distinct_sources": 1,
+      "context_keys": [
+        "release"
+      ],
+      "remediation": "Provide signed release verification record."
+    }
+  ]
+}

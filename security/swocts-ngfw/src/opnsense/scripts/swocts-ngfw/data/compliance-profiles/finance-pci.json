@@ -1,0 +1,161 @@
+{
+  "schema": "swocts-ngfw-compliance-mapping-v1",
+  "framework": "PCI-DSS-v4.0",
+  "industry": "finance",
+  "title": "PCI DSS v4.0 ? finance starter profile",
+  "description": "Finance/payments perimeter starter profile focused on boundary controls, configuration integrity, TLS, anti-malware, access review, audit logs, vulnerability management and incident response.",
+  "open_grc_standards": [
+    "PCI DSS v4.0"
+  ],
+  "notes": "Finance/payments perimeter starter profile focused on boundary controls, configuration integrity, TLS, anti-malware, access review, audit logs, vulnerability management and incident response. This profile is a starter mapping for telemetry/evidence automation, not legal or certification advice; validate control IDs and thresholds against the organization's OpenGRC framework and compliance owner.",
+  "controls": [
+    {
+      "id": "1.3",
+      "title": "Network Access Control",
+      "description": "Boundary controls generate alert/block/deny/drop telemetry.",
+      "threshold": 1,
+      "min_distinct_sources": 1,
+      "match": {
+        "actions": [
+          "alert",
+          "block",
+          "drop",
+          "deny",
+          "ban"
+        ]
+      },
+      "remediation": "Validate policy/WAF/IDS boundary controls alert-first before enforcement."
+    },
+    {
+      "id": "2.2",
+      "title": "Configuration Standards",
+      "description": "Compiled configuration/policy manifest is hash-verified and approval controlled.",
+      "threshold": 0,
+      "min_distinct_sources": 1,
+      "context_keys": [
+        "manifest"
+      ],
+      "remediation": "Provide verified compiled manifest and maintain change control."
+    },
+    {
+      "id": "4.2",
+      "title": "Strong Cryptography for Transmission",
+      "description": "TLS/HTTPS metadata is observed; pair with PQC/TLS verification evidence.",
+      "threshold": 1,
+      "min_distinct_sources": 1,
+      "match": {
+        "kinds": [
+          "tls"
+        ]
+      },
+      "remediation": "Collect TLS metadata and record PQC/certificate evidence."
+    },
+    {
+      "id": "5.3",
+      "title": "Anti-Malware",
+      "description": "Malicious/web-attack telemetry is detected and available for response.",
+      "threshold": 1,
+      "min_distinct_sources": 1,
+      "match": {
+        "categories": [
+          "malicious",
+          "web-attack"
+        ]
+      },
+      "remediation": "Keep IDS/WAF/DNS reputation/sandbox alert-first and verified."
+    },
+    {
+      "id": "7.2",
+      "title": "Access Control",
+      "description": "Identity/application access inventory is available for least-privilege review.",
+      "threshold": 1,
+      "min_distinct_sources": 1,
+      "match": {
+        "categories": [
+          "identity"
+        ]
+      },
+      "remediation": "Sync read-only identity inventory and review privileged groups."
+    },
+    {
+      "id": "10.2.1",
+      "title": "Audit Logs",
+      "description": "Audit logs span at least two independent telemetry sources.",
+      "threshold": 1,
+      "min_distinct_sources": 2,
+      "match": {
+        "sources": [
+          "suricata",
+          "wazuh",
+          "ntopng",
+          "crowdsec",
+          "waf",
+          "tls-inspection",
+          "cloud:*"
+        ]
+      },
+      "remediation": "Verify collector sources and log retention."
+    },
+    {
+      "id": "10.4.1",
+      "title": "Review and Analyze Audit Logs",
+      "description": "Alert/block decisions are reviewed/triaged through reporting/evidence workflow.",
+      "threshold": 1,
+      "min_distinct_sources": 1,
+      "match": {
+        "actions": [
+          "alert",
+          "block",
+          "drop",
+          "deny",
+          "ban"
+        ]
+      },
+      "remediation": "Run scheduled report reviews and evidence snapshots."
+    },
+    {
+      "id": "11.3",
+      "title": "Vulnerability Scans",
+      "description": "Endpoint/security agent alerts provide vulnerability-remediation telemetry.",
+      "threshold": 1,
+      "min_distinct_sources": 1,
+      "match": {
+        "sources": [
+          "wazuh"
+        ]
+      },
+      "remediation": "Maintain Wazuh agent enrollment and vulnerability/patch evidence."
+    },
+    {
+      "id": "11.4",
+      "title": "Penetration Testing and IDS",
+      "description": "ID/IPS telemetry and alerts are active for boundary monitoring.",
+      "threshold": 1,
+      "min_distinct_sources": 1,
+      "match": {
+        "actions": [
+          "alert",
+          "block",
+          "drop",
+          "deny",
+          "ban"
+        ]
+      },
+      "remediation": "Keep Suricata/CrowdSec/WAF alert-first and validate detection coverage."
+    },
+    {
+      "id": "12.10",
+      "title": "Incident Response",
+      "description": "Incident-relevant malicious/web-attack and decision events are available.",
+      "threshold": 1,
+      "min_distinct_sources": 1,
+      "match": {
+        "categories": [
+          "malicious",
+          "web-attack"
+        ]
+      },
+      "remediation": "Maintain incident playbooks and OpenGRC evidence."
+    }
+  ]
+}

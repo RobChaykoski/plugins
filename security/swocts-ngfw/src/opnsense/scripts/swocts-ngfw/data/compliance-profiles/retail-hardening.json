@@ -1,0 +1,129 @@
+{
+  "schema": "swocts-ngfw-compliance-mapping-v1",
+  "framework": "CIS-Controls-v8",
+  "industry": "retail",
+  "title": "CIS Controls v8 ? retail/edge starter profile",
+  "description": "Retail/edge perimeter starter profile focused on hardening, access, audit, malware defense, network/application monitoring, incident response and recovery.",
+  "open_grc_standards": [
+    "CIS Controls v8"
+  ],
+  "notes": "Retail/edge perimeter starter profile focused on hardening, access, audit, malware defense, network/application monitoring, incident response and recovery. This profile is a starter mapping for telemetry/evidence automation, not legal or certification advice; validate control IDs and thresholds against the organization's OpenGRC framework and compliance owner.",
+  "controls": [
+    {
+      "id": "CIS-4",
+      "title": "Secure Configuration of Enterprise Assets and Software",
+      "description": "Compiled policy/config manifest is hash-verified and approval controlled.",
+      "threshold": 0,
+      "min_distinct_sources": 1,
+      "context_keys": [
+        "manifest"
+      ],
+      "remediation": "Provide verified compiled manifest and hardening baseline."
+    },
+    {
+      "id": "CIS-6",
+      "title": "Access Control Management",
+      "description": "Identity/application inventory is observed for access review.",
+      "threshold": 1,
+      "min_distinct_sources": 1,
+      "match": {
+        "categories": [
+          "identity"
+        ]
+      },
+      "remediation": "Sync identity inventory and review privileged access."
+    },
+    {
+      "id": "CIS-8",
+      "title": "Audit Log Management",
+      "description": "Audit/telemetry records cover at least three independent sources.",
+      "threshold": 1,
+      "min_distinct_sources": 3,
+      "match": {
+        "sources": [
+          "suricata",
+          "wazuh",
+          "ntopng",
+          "crowdsec",
+          "waf",
+          "tls-inspection",
+          "cloud:*"
+        ]
+      },
+      "remediation": "Enable visibility stack alert-first and centralize telemetry."
+    },
+    {
+      "id": "CIS-10",
+      "title": "Malware Defenses",
+      "description": "Malicious/web-attack telemetry is available.",
+      "threshold": 1,
+      "min_distinct_sources": 1,
+      "match": {
+        "categories": [
+          "malicious",
+          "web-attack"
+        ]
+      },
+      "remediation": "Keep IDS/WAF/DNS reputation alert-first."
+    },
+    {
+      "id": "CIS-13",
+      "title": "Network Monitoring and Defense",
+      "description": "Boundary policies/alerts/decisions are reviewed.",
+      "threshold": 1,
+      "min_distinct_sources": 1,
+      "match": {
+        "actions": [
+          "alert",
+          "block",
+          "drop",
+          "deny",
+          "ban"
+        ]
+      },
+      "remediation": "Review WAF/IDS/cloud alerts and evidence."
+    },
+    {
+      "id": "CIS-16",
+      "title": "Application Software Security",
+      "description": "Web attack/WAF telemetry is collected for application-layer protection.",
+      "threshold": 1,
+      "min_distinct_sources": 1,
+      "match": {
+        "categories": [
+          "malicious",
+          "web-attack"
+        ]
+      },
+      "remediation": "Deploy SWOCTS Edge/Coraza alert-first and tune."
+    },
+    {
+      "id": "CIS-17",
+      "title": "Incident Response Management",
+      "description": "Incident-relevant alerts/decisions are recorded and reportable.",
+      "threshold": 1,
+      "min_distinct_sources": 1,
+      "match": {
+        "actions": [
+          "alert",
+          "block",
+          "drop",
+          "deny",
+          "ban"
+        ]
+      },
+      "remediation": "Maintain incident reporting and OpenGRC evidence."
+    },
+    {
+      "id": "CIS-11",
+      "title": "Data Recovery",
+      "description": "Backup reference/hash is recorded and tested.",
+      "threshold": 0,
+      "min_distinct_sources": 1,
+      "context_keys": [
+        "backup"
+      ],
+      "remediation": "Provide backup evidence and restore drill."
+    }
+  ]
+}

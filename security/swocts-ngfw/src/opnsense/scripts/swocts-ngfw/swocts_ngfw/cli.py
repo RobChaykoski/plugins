@@ -11,6 +11,12 @@ from pathlib import Path
 from .apply import ApplyError, apply_compiled, create_approval, diff_compiled, list_backups, rollback_apply, verify_compiled
 from .catalog import Catalog, default_catalog_path
 from .collector import Collector, load_sources
+from .compliance import (
+    ComplianceError,
+    build_compliance_evidence,
+    context_info_from_file,
+    list_profiles,
+)
 from .evidence import build_evidence, post_evidence, write_evidence
 from .models import Event
 from .normalize import normalize_file
@@ -297,6 +303,82 @@ def _parse_pairs(items: list[str] | None) -> dict[str, str]:
     return out
 
 
+def _safe_filename(value: str) -> str:
+    return "".join(ch if ch.isalnum() or ch in "._-" else "_" for ch in value)
+
+
+def _cmd_compliance(args) -> int:
+    if getattr(args, "list_profiles", False):
+        print(json.dumps({"profiles": list_profiles()}, indent=1))
+        return 0
+    try:
+        if not getattr(args, "events", None) or not getattr(args, "out", None):
+            raise ComplianceError("--events and --out are required (or use --list-profiles)")
+        events = _load_events(args.events)
+        decisions = []
+        if args.decisions:
+            with open(args.decisions, "r", encoding="utf-8") as fh:
+                for line in fh:
+                    line = line.strip()
+                    if line:
+                        obj = json.loads(line)
+                        decisions.append(obj.get("decision", obj))
+        context = {}
+        if args.manifest:
+            context["manifest"] = context_info_from_file(args.manifest, "manifest")
+        if args.release_manifest:
+            context["release"] = context_info_from_file(args.release_manifest, "release")
+        if args.backup_file:
+            context["backup"] = context_info_from_file(args.backup_file, "backup")
+        if args.context:
+            extra = json.loads(Path(args.context).read_text(encoding="utf-8"))
+            if not isinstance(extra, dict):
+                raise ComplianceError("--context file must contain a JSON object")
+            context.update(extra)
+        mapping_arg = args.mapping or args.profile or None
+        bundle = build_compliance_evidence(
+            events, decisions=decisions, context=context, mapping=mapping_arg,
+            asset_identifier=args.asset_identifier, title=args.title,
+        )
+        summary = bundle["summary"]
+        out = Path(args.out)
+        evidence_dir = out / "evidence"
+        evidence_dir.mkdir(parents=True, exist_ok=True)
+        (out / "compliance-summary.json").write_text(json.dumps(summary, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+        for payload in bundle["evidence"]:
+            cid = payload.get("controlIdentifier", "control")
+            (evidence_dir / f"{_safe_filename(cid)}.json").write_text(json.dumps(payload, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+        post_results = []
+        if args.post:
+            if not args.url or not args.token_file:
+                raise ComplianceError("--post requires --url and --token-file")
+            token = Path(args.token_file).read_text(encoding="utf-8").strip()
+            url = args.url.rstrip("/")
+            if not url.endswith("/api/v1/evidence"):
+                url += "/api/v1/evidence"
+            for payload in bundle["evidence"]:
+                res = post_evidence(url, token, payload)
+                post_results.append({
+                    "control": payload.get("controlIdentifier"),
+                    "id": payload.get("id"),
+                    "sha256": payload.get("sha256"),
+                    "http_status": res.get("status"),
+                    "body": res.get("body"),
+                })
+            (out / "post-results.json").write_text(json.dumps(post_results, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+        print(json.dumps({
+            "out": str(out), "framework": summary["framework"], "industry": summary.get("industry", ""),
+            "title": summary.get("title", ""), "total_controls": summary["total_controls"],
+            "covered": summary["covered"], "partial": summary["partial"], "gap": summary["gap"],
+            "coverage_percent": summary["coverage_percent"], "gap_controls": summary["gap_controls"],
+            "evidence_files": len(bundle["evidence"]), "post_results": post_results if args.post else [],
+        }, indent=1))
+        return 0
+    except ComplianceError as exc:
+        print(json.dumps({"status": "error", "message": str(exc)}, indent=1))
+        return 2
+
+
 def _cmd_cloud(args) -> int:
     try:
         if args.cloud_command == "connectors":
@@ -520,6 +602,24 @@ def build_parser() -> argparse.ArgumentParser:
     cp.add_argument("--state", help="override state file path (default: config state_file)")
     cp.add_argument("--dry-run", action="store_true", help="plan all jobs without API calls or file writes")
     cp.set_defaults(func=_cmd_cloud)
+
+    p = sub.add_parser("compliance", help="map telemetry to industry/compliance controls and build OpenGRC evidence")
+    p.add_argument("--events", help="normalized events JSONL")
+    p.add_argument("--decisions", help="optional decisions JSONL")
+    p.add_argument("--out", help="output directory (compliance-summary.json + evidence/*.json)")
+    p.add_argument("--mapping", help="custom compliance mapping JSON path (overrides --profile)")
+    p.add_argument("--profile", default="baseline", help="built-in compliance profile name (e.g. baseline, healthcare-hipaa, finance-pci, government-fedramp, education-ferpa, retail-hardening)")
+    p.add_argument("--asset-identifier", default="swocts-perimeter-test")
+    p.add_argument("--title", default="SWOCTS Perimeter compliance snapshot")
+    p.add_argument("--manifest", help="compiled NGFW manifest.json for CM-3 evidence context")
+    p.add_argument("--release-manifest", help="release/signing manifest for SI-7/SR-3/SR-11 evidence context")
+    p.add_argument("--backup-file", help="config backup reference for CP-9 evidence context")
+    p.add_argument("--context", help="additional JSON context object file")
+    p.add_argument("--url", help="OpenGRC base URL or /api/v1/evidence endpoint (with --post)")
+    p.add_argument("--token-file", help="OpenGRC evidence.write token file (with --post)")
+    p.add_argument("--post", action="store_true", help="POST all control evidence payloads to OpenGRC")
+    p.add_argument("--list-profiles", action="store_true", help="list available built-in compliance profiles and exit")
+    p.set_defaults(func=_cmd_compliance)
     return parser
 
 

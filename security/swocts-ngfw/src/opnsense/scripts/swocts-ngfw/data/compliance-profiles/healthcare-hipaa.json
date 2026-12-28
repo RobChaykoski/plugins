@@ -1,0 +1,141 @@
+{
+  "schema": "swocts-ngfw-compliance-mapping-v1",
+  "framework": "HIPAA-Security-Rule",
+  "industry": "healthcare",
+  "title": "HIPAA Security Rule ? healthcare starter profile",
+  "description": "Healthcare perimeter starter profile focused on ePHI access audit, malicious software, incident response, backup and transmission security.",
+  "open_grc_standards": [
+    "HIPAA Security Rule"
+  ],
+  "notes": "Healthcare perimeter starter profile focused on ePHI access audit, malicious software, incident response, backup and transmission security. This profile is a starter mapping for telemetry/evidence automation, not legal or certification advice; validate control IDs and thresholds against the organization's OpenGRC framework and compliance owner.",
+  "controls": [
+    {
+      "id": "164.308(a)(1)(ii)(D)",
+      "title": "Information System Activity Review",
+      "description": "Security-relevant activity is logged and reviewed across perimeter and cloud sources.",
+      "threshold": 1,
+      "min_distinct_sources": 2,
+      "match": {
+        "sources": [
+          "suricata",
+          "wazuh",
+          "ntopng",
+          "crowdsec",
+          "waf",
+          "tls-inspection",
+          "cloud:*"
+        ]
+      },
+      "remediation": "Review SWOCTS Console/report alerts and ensure collector coverage from multiple sources."
+    },
+    {
+      "id": "164.308(a)(1)(ii)(B)",
+      "title": "Risk Management",
+      "description": "Configuration/policy change artifacts are reviewed and hash-verified.",
+      "threshold": 0,
+      "min_distinct_sources": 1,
+      "context_keys": [
+        "manifest"
+      ],
+      "remediation": "Provide the compiled policy/config manifest hash as evidence and maintain change control."
+    },
+    {
+      "id": "164.308(a)(3)(ii)(A)",
+      "title": "Authorization and Supervision",
+      "description": "User/application access inventory is observed from identity providers/cloud control planes.",
+      "threshold": 1,
+      "min_distinct_sources": 1,
+      "match": {
+        "categories": [
+          "identity"
+        ]
+      },
+      "remediation": "Sync Authentik/Okta/Microsoft Graph/Google Workspace read-only inventory."
+    },
+    {
+      "id": "164.308(a)(5)(ii)(B)",
+      "title": "Protection from Malicious Software",
+      "description": "Malicious/web-attack telemetry is detected by IDS/WAF/DNS reputation/sandbox feed.",
+      "threshold": 1,
+      "min_distinct_sources": 1,
+      "match": {
+        "categories": [
+          "malicious",
+          "web-attack"
+        ]
+      },
+      "remediation": "Keep Suricata, WAF, CrowdSec and DNS reputation alert-first while validating detection."
+    },
+    {
+      "id": "164.308(a)(6)(ii)",
+      "title": "Response and Reporting",
+      "description": "Alert/block/ban decisions are available for incident response reporting.",
+      "threshold": 1,
+      "min_distinct_sources": 1,
+      "match": {
+        "actions": [
+          "alert",
+          "block",
+          "drop",
+          "deny",
+          "ban"
+        ]
+      },
+      "remediation": "Generate report packages and track incident triage evidence."
+    },
+    {
+      "id": "164.308(a)(7)(ii)(A)",
+      "title": "Data Backup Plan",
+      "description": "Configuration/evidence backup reference is recorded and tested.",
+      "threshold": 0,
+      "min_distinct_sources": 1,
+      "context_keys": [
+        "backup"
+      ],
+      "remediation": "Provide encrypted config backup reference/hash and complete restore drills."
+    },
+    {
+      "id": "164.312(b)",
+      "title": "Audit Controls",
+      "description": "Audit/telemetry records cover at least three independent sources.",
+      "threshold": 1,
+      "min_distinct_sources": 3,
+      "match": {
+        "sources": [
+          "suricata",
+          "wazuh",
+          "ntopng",
+          "crowdsec",
+          "waf",
+          "tls-inspection",
+          "cloud:*"
+        ]
+      },
+      "remediation": "Enable alert-first baked-in visibility stack and export telemetry."
+    },
+    {
+      "id": "164.312(c)(1)",
+      "title": "Integrity",
+      "description": "Signed release/image manifest context is recorded for software integrity.",
+      "threshold": 0,
+      "min_distinct_sources": 1,
+      "context_keys": [
+        "release"
+      ],
+      "remediation": "Provide the signed release manifest/image verification record."
+    },
+    {
+      "id": "164.312(e)(1)",
+      "title": "Transmission Security",
+      "description": "TLS/HTTPS metadata is collected and paired with PQC/TLS verification evidence.",
+      "threshold": 1,
+      "min_distinct_sources": 1,
+      "match": {
+        "kinds": [
+          "tls"
+        ]
+      },
+      "remediation": "Collect Suricata TLS metadata and record PQC verification in OpenGRC."
+    }
+  ]
+}
