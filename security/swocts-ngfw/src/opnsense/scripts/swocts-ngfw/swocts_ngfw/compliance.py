@@ -333,6 +333,30 @@ def context_info_from_file(path: str | Path, kind: str) -> dict[str, Any]:
                 info["signing_key_fingerprint_sha256"] = line.split("=", 1)[1].strip()
     elif kind == "backup":
         info["label"] = p.stem
+    elif kind == "ztna":
+        try:
+            plan = json.loads(data.decode("utf-8", "replace"))
+            for key in ("schema", "provider", "default_deny", "enabled", "generated_at"):
+                if key in plan and not isinstance(plan[key], (dict, list)):
+                    info[key] = plan[key]
+            access = plan.get("access") if isinstance(plan.get("access"), dict) else {}
+            ztna = access.get("ztna") if isinstance(access.get("ztna"), dict) else {}
+            info["provider"] = ztna.get("provider") or info.get("provider", "")
+            for key in ("require_mfa", "allowed_groups", "posture_checks", "never_targets"):
+                if key in ztna:
+                    info[key] = ztna[key]
+            services = ztna.get("services")
+            if isinstance(services, list):
+                info["service_count"] = len(services)
+                info["services"] = [
+                    s.get("name") for s in services if isinstance(s, dict) and s.get("name")
+                ][:20]
+            management = access.get("management") if isinstance(access.get("management"), dict) else {}
+            for key in ("ssh_enabled", "expose_via_ztna", "expose_via_waf", "break_glass_local_admin"):
+                if key in management:
+                    info[key] = management[key]
+        except json.JSONDecodeError:
+            info["label"] = p.stem
     return info
 
 

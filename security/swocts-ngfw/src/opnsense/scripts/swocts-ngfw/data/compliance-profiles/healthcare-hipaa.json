@@ -3,7 +3,7 @@
   "framework": "HIPAA-Security-Rule",
   "industry": "healthcare",
   "title": "HIPAA Security Rule ? healthcare starter profile",
-  "description": "Healthcare perimeter starter profile focused on ePHI access audit, malicious software, incident response, backup and transmission security.",
+  "description": "Healthcare perimeter starter profile with platform connectors and zero-trust context focused on ePHI access audit, malicious software, incident response, backup and transmission security.",
   "open_grc_standards": [
     "HIPAA Security Rule"
   ],
@@ -23,7 +23,14 @@
           "crowdsec",
           "waf",
           "tls-inspection",
-          "cloud:*"
+          "cloud:*",
+          "patchmon",
+          "scanopy",
+          "monitoring",
+          "reporting",
+          "gophish",
+          "openmetadata",
+          "opengrc"
         ]
       },
       "remediation": "Review SWOCTS Console/report alerts and ensure collector coverage from multiple sources."
@@ -108,7 +115,14 @@
           "crowdsec",
           "waf",
           "tls-inspection",
-          "cloud:*"
+          "cloud:*",
+          "patchmon",
+          "scanopy",
+          "monitoring",
+          "reporting",
+          "gophish",
+          "openmetadata",
+          "opengrc"
         ]
       },
       "remediation": "Enable alert-first baked-in visibility stack and export telemetry."
@@ -136,6 +150,89 @@
         ]
       },
       "remediation": "Collect Suricata TLS metadata and record PQC verification in OpenGRC."
+    },
+    {
+      "id": "RA-2",
+      "title": "Security Categorization",
+      "description": "Data catalog metadata and classification tags identify and categorize data assets.",
+      "threshold": 1,
+      "min_distinct_sources": 1,
+      "match": {
+        "categories": [
+          "data-governance"
+        ],
+        "sources": [
+          "openmetadata"
+        ],
+        "actions": [
+          "cataloged"
+        ]
+      },
+      "remediation": "Connect OpenMetadata with a read-only token and catalog/classify databases, tables and owners."
+    },
+    {
+      "id": "164.308(a)(5)(i)",
+      "title": "Security Awareness and Training",
+      "description": "Phishing simulation campaigns demonstrate recurring workforce security awareness training.",
+      "threshold": 1,
+      "min_distinct_sources": 1,
+      "match": {
+        "categories": [
+          "phishing"
+        ],
+        "actions": [
+          "completed",
+          "active"
+        ]
+      },
+      "remediation": "Run a phishing simulation campaign in GoPhish and retain summary results as training evidence."
+    },
+    {
+      "id": "164.310(d)(1)",
+      "title": "Device and Media Controls",
+      "description": "Network discovery and endpoint inventory enumerate devices handling ePHI.",
+      "threshold": 1,
+      "min_distinct_sources": 1,
+      "match": {
+        "categories": [
+          "inventory"
+        ],
+        "sources": [
+          "scanopy",
+          "wazuh"
+        ]
+      },
+      "remediation": "Keep Scanopy discovery scheduled and Wazuh agents enrolled/active for device inventory."
+    },
+    {
+      "id": "164.308(a)(8)",
+      "title": "Evaluation",
+      "description": "Continuous monitoring and reporting evidence are reviewed to evaluate security safeguards.",
+      "threshold": 1,
+      "min_distinct_sources": 1,
+      "match": {
+        "categories": [
+          "monitoring",
+          "reporting"
+        ],
+        "actions": [
+          "active",
+          "healthy",
+          "verified"
+        ]
+      },
+      "remediation": "Connect Prometheus/lab-status monitoring and RCCMS Reporting; generate and review periodic evidence."
+    },
+    {
+      "id": "164.312(a)(1)",
+      "title": "Access Control",
+      "description": "Zero-trust ZTNA access enforces identity/group/MFA-gated, default-deny access to the console and reporting.",
+      "threshold": 0,
+      "min_distinct_sources": 1,
+      "context_keys": [
+        "ztna"
+      ],
+      "remediation": "Attach zero-trust plan context (--ztna-plan zero-trust-plan.json) and enforce via Octelium/Pangolin + Authentik."
     }
   ]
 }

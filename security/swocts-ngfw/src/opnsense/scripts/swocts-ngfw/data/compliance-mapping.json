@@ -1,13 +1,17 @@
 {
   "schema": "swocts-ngfw-compliance-mapping-v1",
   "framework": "NIST-800-53r5",
-  "description": "Default telemetry-to-control mapping for SWOCTS Perimeter compliance evidence. Extend/override per OpenGRC framework; evidence remains metadata/hash summaries only.",
+  "description": "Default telemetry-to-control mapping for SWOCTS Perimeter compliance evidence across perimeter, Wazuh, PatchMon, OpenGRC, GoPhish, OpenMetadata, Scanopy, monitoring and reporting sources plus zero-trust context. Evidence remains metadata/hash summaries only.",
   "controls": [
     {
       "id": "AC-2",
       "title": "Account Management",
       "description": "Identity, account and application inventory is observed from identity providers / cloud control planes.",
-      "match": {"categories": ["identity"]},
+      "match": {
+        "categories": [
+          "identity"
+        ]
+      },
       "threshold": 1,
       "min_distinct_sources": 1,
       "remediation": "Run read-only identity connectors (Authentik/Okta/Microsoft Graph/Google Workspace) and import a baseline user/application inventory."
@@ -16,7 +20,11 @@
       "id": "AC-6",
       "title": "Least Privilege",
       "description": "Identity/account inventory and audit visibility supports review of privileged access and group membership.",
-      "match": {"categories": ["identity"]},
+      "match": {
+        "categories": [
+          "identity"
+        ]
+      },
       "threshold": 1,
       "min_distinct_sources": 1,
       "remediation": "Enable identity connectors and collect group/application membership metadata; review privileged groups in OpenGRC."
@@ -25,7 +33,24 @@
       "id": "AU-2",
       "title": "Event Logging",
       "description": "Normalized telemetry is collected from at least two independent sources.",
-      "match": {"sources": ["suricata", "wazuh", "ntopng", "crowdsec", "waf", "tls-inspection", "cloud:*"]},
+      "match": {
+        "sources": [
+          "suricata",
+          "wazuh",
+          "ntopng",
+          "crowdsec",
+          "waf",
+          "tls-inspection",
+          "cloud:*",
+          "patchmon",
+          "scanopy",
+          "monitoring",
+          "reporting",
+          "gophish",
+          "openmetadata",
+          "opengrc"
+        ]
+      },
       "threshold": 1,
       "min_distinct_sources": 2,
       "remediation": "Verify collector sources (Suricata EVE, Wazuh alerts, ntopng, CrowdSec, WAF/cloud events) are running and exported."
@@ -34,7 +59,15 @@
       "id": "AU-6",
       "title": "Audit Record Review, Analysis, and Reporting",
       "description": "Alert/block/ban actions are reviewed and triaged through the reporting/evidence workflow.",
-      "match": {"actions": ["alert", "block", "drop", "deny", "ban"]},
+      "match": {
+        "actions": [
+          "alert",
+          "block",
+          "drop",
+          "deny",
+          "ban"
+        ]
+      },
       "threshold": 1,
       "min_distinct_sources": 1,
       "remediation": "Review alert decisions, confirm alert-first triage workflow, and generate/schedule a report package."
@@ -43,7 +76,24 @@
       "id": "AU-12",
       "title": "Audit Record Generation",
       "description": "Audit records cover at least three distinct telemetry/control-plane sources.",
-      "match": {"sources": ["suricata", "wazuh", "ntopng", "crowdsec", "waf", "tls-inspection", "cloud:*"]},
+      "match": {
+        "sources": [
+          "suricata",
+          "wazuh",
+          "ntopng",
+          "crowdsec",
+          "waf",
+          "tls-inspection",
+          "cloud:*",
+          "patchmon",
+          "scanopy",
+          "monitoring",
+          "reporting",
+          "gophish",
+          "openmetadata",
+          "opengrc"
+        ]
+      },
       "threshold": 1,
       "min_distinct_sources": 3,
       "remediation": "Enable the baked-in visibility stack alert-first and verify each source feeds the SWOCTS collector."
@@ -52,7 +102,24 @@
       "id": "CA-7",
       "title": "Continuous Monitoring",
       "description": "Continuous monitoring telemetry spans at least three independent sources.",
-      "match": {"sources": ["suricata", "wazuh", "ntopng", "crowdsec", "waf", "tls-inspection", "cloud:*"]},
+      "match": {
+        "sources": [
+          "suricata",
+          "wazuh",
+          "ntopng",
+          "crowdsec",
+          "waf",
+          "tls-inspection",
+          "cloud:*",
+          "patchmon",
+          "scanopy",
+          "monitoring",
+          "reporting",
+          "gophish",
+          "openmetadata",
+          "opengrc"
+        ]
+      },
       "threshold": 1,
       "min_distinct_sources": 3,
       "remediation": "Schedule collector/report runs and cloud sync jobs; verify health and coverage dashboards."
@@ -62,7 +129,9 @@
       "title": "Configuration Change Control",
       "description": "Compiled policy artifacts are hash-verified and approval/rollback controlled.",
       "threshold": 0,
-      "context_keys": ["manifest"],
+      "context_keys": [
+        "manifest"
+      ],
       "remediation": "Provide a verified compiled manifest (or config baseline) as context and keep staging/live apply behind approval."
     },
     {
@@ -70,14 +139,20 @@
       "title": "System Backup",
       "description": "Configuration backup evidence is recorded and stored offline/encrypted.",
       "threshold": 0,
-      "context_keys": ["backup"],
+      "context_keys": [
+        "backup"
+      ],
       "remediation": "Provide a config backup file reference/hash and perform a restore/snapshot drill."
     },
     {
       "id": "IA-2",
       "title": "Identification and Authentication (Organizational Users)",
       "description": "Identity-provider activity/account inventory is observed for authentication assurance.",
-      "match": {"categories": ["identity"]},
+      "match": {
+        "categories": [
+          "identity"
+        ]
+      },
       "threshold": 1,
       "min_distinct_sources": 1,
       "remediation": "Sync identity provider users/apps read-only and verify Authentik OIDC/local break-glass testing."
@@ -86,7 +161,11 @@
       "id": "IA-5",
       "title": "Authenticator Management",
       "description": "Identity/account lifecycle and application inventory is visible for credential/authenticator review.",
-      "match": {"categories": ["identity"]},
+      "match": {
+        "categories": [
+          "identity"
+        ]
+      },
       "threshold": 1,
       "min_distinct_sources": 1,
       "remediation": "Collect read-only identity inventory and rotate OIDC/API/Newt secrets per policy."
@@ -95,7 +174,12 @@
       "id": "IR-4",
       "title": "Incident Handling",
       "description": "Malicious/web-attack telemetry supports incident detection and triage.",
-      "match": {"categories": ["malicious", "web-attack"]},
+      "match": {
+        "categories": [
+          "malicious",
+          "web-attack"
+        ]
+      },
       "threshold": 1,
       "min_distinct_sources": 1,
       "remediation": "Verify IDS/WAF/DNS reputation/CrowdSec alert-only rules generate and triage malicious/web-attack events."
@@ -104,7 +188,15 @@
       "id": "IR-6",
       "title": "Incident Reporting",
       "description": "Alert/block/ban decisions are available for incident reporting and evidence packages.",
-      "match": {"actions": ["alert", "block", "drop", "deny", "ban"]},
+      "match": {
+        "actions": [
+          "alert",
+          "block",
+          "drop",
+          "deny",
+          "ban"
+        ]
+      },
       "threshold": 1,
       "min_distinct_sources": 1,
       "remediation": "Generate report packages and post evidence snapshots to OpenGRC; review alert decisions."
@@ -113,7 +205,13 @@
       "id": "RA-5",
       "title": "Vulnerability Monitoring and Scanning",
       "description": "Endpoint/agent or vulnerability-relevant alerts are collected for remediation monitoring.",
-      "match": {"sources": ["wazuh"]},
+      "match": {
+        "sources": [
+          "wazuh",
+          "patchmon",
+          "monitoring"
+        ]
+      },
       "threshold": 1,
       "min_distinct_sources": 1,
       "remediation": "Enroll Wazuh agent and ensure alerts forward to the collector."
@@ -122,7 +220,15 @@
       "id": "SC-7",
       "title": "Boundary Protection",
       "description": "Boundary alerts/blocks from firewall/IDS/WAF/cloud controls are observed.",
-      "match": {"actions": ["alert", "block", "drop", "deny", "ban"]},
+      "match": {
+        "actions": [
+          "alert",
+          "block",
+          "drop",
+          "deny",
+          "ban"
+        ]
+      },
       "threshold": 1,
       "min_distinct_sources": 1,
       "remediation": "Keep policy/WAF/Suricata/CrowdSec alert-first while validating boundary controls and decisions."
@@ -131,7 +237,11 @@
       "id": "SC-8",
       "title": "Transmission Confidentiality and Integrity",
       "description": "TLS/HTTPS telemetry (metadata) is observed; pair with PQC verification evidence in OpenGRC.",
-      "match": {"kinds": ["tls"]},
+      "match": {
+        "kinds": [
+          "tls"
+        ]
+      },
       "threshold": 1,
       "min_distinct_sources": 1,
       "remediation": "Collect Suricata TLS/SNI metadata and record PQC/TLS verification evidence for the firewall and edge."
@@ -140,7 +250,12 @@
       "id": "SI-2",
       "title": "Flaw Remediation",
       "description": "Wazuh/agent security alerts provide flaw/remediation-relevant telemetry.",
-      "match": {"sources": ["wazuh"]},
+      "match": {
+        "sources": [
+          "wazuh",
+          "patchmon"
+        ]
+      },
       "threshold": 1,
       "min_distinct_sources": 1,
       "remediation": "Maintain Wazuh enrollment/alert forwarding and track patch/vulnerability remediation evidence."
@@ -149,7 +264,24 @@
       "id": "SI-4",
       "title": "System Monitoring",
       "description": "System monitoring covers at least three telemetry sources.",
-      "match": {"sources": ["suricata", "wazuh", "ntopng", "crowdsec", "waf", "tls-inspection", "cloud:*"]},
+      "match": {
+        "sources": [
+          "suricata",
+          "wazuh",
+          "ntopng",
+          "crowdsec",
+          "waf",
+          "tls-inspection",
+          "cloud:*",
+          "patchmon",
+          "scanopy",
+          "monitoring",
+          "reporting",
+          "gophish",
+          "openmetadata",
+          "opengrc"
+        ]
+      },
       "threshold": 1,
       "min_distinct_sources": 3,
       "remediation": "Enable alert-first baked-in visibility services and verify collector freshness."
@@ -159,7 +291,9 @@
       "title": "Software, Firmware, and Information Integrity",
       "description": "Signed release/image manifest context is available for integrity verification.",
       "threshold": 0,
-      "context_keys": ["release"],
+      "context_keys": [
+        "release"
+      ],
       "remediation": "Provide the signed release/signing manifest reference (or image verification record) as context."
     },
     {
@@ -167,7 +301,9 @@
       "title": "Supply Chain Controls and Processes",
       "description": "Pinned source revisions and signed release manifest context are recorded.",
       "threshold": 0,
-      "context_keys": ["release"],
+      "context_keys": [
+        "release"
+      ],
       "remediation": "Record pinned repo commits, clean build manifest and image signature verification in OpenGRC."
     },
     {
@@ -175,8 +311,85 @@
       "title": "Component Authenticity",
       "description": "Release image signature/verification context supports component authenticity evidence.",
       "threshold": 0,
-      "context_keys": ["release"],
+      "context_keys": [
+        "release"
+      ],
       "remediation": "Verify images with repo.pub and attach the release/signing manifest record."
+    },
+    {
+      "id": "AT-2",
+      "title": "Literacy Training and Awareness",
+      "description": "Phishing simulation campaigns demonstrate recurring security awareness training.",
+      "threshold": 1,
+      "min_distinct_sources": 1,
+      "match": {
+        "categories": [
+          "phishing"
+        ],
+        "actions": [
+          "completed",
+          "active"
+        ]
+      },
+      "remediation": "Run a phishing simulation campaign in GoPhish and keep campaign results as awareness-training evidence."
+    },
+    {
+      "id": "CM-8",
+      "title": "System Component Inventory",
+      "description": "Network/host discovery and endpoint inventory enumerate perimeter-connected components.",
+      "threshold": 1,
+      "min_distinct_sources": 1,
+      "match": {
+        "categories": [
+          "inventory"
+        ],
+        "sources": [
+          "scanopy",
+          "wazuh"
+        ]
+      },
+      "remediation": "Run Scanopy discovery on schedule and keep Wazuh agents enrolled/active so inventory is current."
+    },
+    {
+      "id": "RA-2",
+      "title": "Security Categorization",
+      "description": "Data catalog metadata and classification tags identify and categorize data assets.",
+      "threshold": 1,
+      "min_distinct_sources": 1,
+      "match": {
+        "categories": [
+          "data-governance"
+        ],
+        "sources": [
+          "openmetadata"
+        ],
+        "actions": [
+          "cataloged"
+        ]
+      },
+      "remediation": "Connect OpenMetadata with a read-only token and catalog/classify databases, tables and owners."
+    },
+    {
+      "id": "AC-3",
+      "title": "Access Enforcement",
+      "description": "Zero-trust ZTNA access policy enforces default-deny, identity/group and MFA-gated access.",
+      "threshold": 0,
+      "min_distinct_sources": 1,
+      "context_keys": [
+        "ztna"
+      ],
+      "remediation": "Render/attach the zero-trust plan context (--ztna-plan zero-trust-plan.json) and apply it in Octelium/Pangolin + Authentik."
+    },
+    {
+      "id": "AC-17",
+      "title": "Remote Access",
+      "description": "Remote administration/console access is brokered by ZTNA with identity, MFA and no direct management exposure.",
+      "threshold": 0,
+      "min_distinct_sources": 1,
+      "context_keys": [
+        "ztna"
+      ],
+      "remediation": "Render/attach the zero-trust plan context (--ztna-plan zero-trust-plan.json); never expose OPNsense WebGUI/SSH via ZTNA/WAF."
     }
   ]
 }

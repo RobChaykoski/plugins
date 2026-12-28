@@ -3,7 +3,7 @@
   "framework": "CIS-Controls-v8",
   "industry": "retail",
   "title": "CIS Controls v8 ? retail/edge starter profile",
-  "description": "Retail/edge perimeter starter profile focused on hardening, access, audit, malware defense, network/application monitoring, incident response and recovery.",
+  "description": "Retail/edge perimeter starter profile with platform connectors and zero-trust context focused on hardening, access, audit, malware defense, network/application monitoring, incident response and recovery.",
   "open_grc_standards": [
     "CIS Controls v8"
   ],
@@ -47,7 +47,14 @@
           "crowdsec",
           "waf",
           "tls-inspection",
-          "cloud:*"
+          "cloud:*",
+          "patchmon",
+          "scanopy",
+          "monitoring",
+          "reporting",
+          "gophish",
+          "openmetadata",
+          "opengrc"
         ]
       },
       "remediation": "Enable visibility stack alert-first and centralize telemetry."
@@ -124,6 +131,88 @@
         "backup"
       ],
       "remediation": "Provide backup evidence and restore drill."
+    },
+    {
+      "id": "RA-2",
+      "title": "Security Categorization",
+      "description": "Data catalog metadata and classification tags identify and categorize data assets.",
+      "threshold": 1,
+      "min_distinct_sources": 1,
+      "match": {
+        "categories": [
+          "data-governance"
+        ],
+        "sources": [
+          "openmetadata"
+        ],
+        "actions": [
+          "cataloged"
+        ]
+      },
+      "remediation": "Connect OpenMetadata with a read-only token and catalog/classify databases, tables and owners."
+    },
+    {
+      "id": "CIS-1",
+      "title": "Inventory and Control of Enterprise Assets",
+      "description": "Network discovery and endpoint inventory actively enumerate enterprise assets.",
+      "threshold": 1,
+      "min_distinct_sources": 1,
+      "match": {
+        "categories": [
+          "inventory"
+        ],
+        "sources": [
+          "scanopy",
+          "wazuh"
+        ]
+      },
+      "remediation": "Keep Scanopy discovery scheduled and Wazuh agents enrolled/active."
+    },
+    {
+      "id": "CIS-7",
+      "title": "Continuous Vulnerability Management",
+      "description": "Patch/vulnerability telemetry identifies and tracks remediation of vulnerabilities.",
+      "threshold": 1,
+      "min_distinct_sources": 1,
+      "match": {
+        "categories": [
+          "patch",
+          "vulnerability"
+        ],
+        "sources": [
+          "wazuh",
+          "patchmon"
+        ]
+      },
+      "remediation": "Maintain PatchMon patch posture and Wazuh vulnerability alerts."
+    },
+    {
+      "id": "CIS-14",
+      "title": "Security Awareness and Skills Training",
+      "description": "Phishing simulation campaigns demonstrate recurring security awareness training.",
+      "threshold": 1,
+      "min_distinct_sources": 1,
+      "match": {
+        "categories": [
+          "phishing"
+        ],
+        "actions": [
+          "completed",
+          "active"
+        ]
+      },
+      "remediation": "Run GoPhish campaigns and retain summary results as training evidence."
+    },
+    {
+      "id": "CIS-12",
+      "title": "Network Infrastructure Management",
+      "description": "Zero-trust ZTNA access enforces default-deny, identity/MFA-gated remote access without exposing management.",
+      "threshold": 0,
+      "min_distinct_sources": 1,
+      "context_keys": [
+        "ztna"
+      ],
+      "remediation": "Attach zero-trust plan context (--ztna-plan zero-trust-plan.json)."
     }
   ]
 }

@@ -1,0 +1,166 @@
+{
+  "schema": "swocts-ngfw-compliance-mapping-v1",
+  "framework": "NIST-SP-800-207",
+  "industry": "zero-trust",
+  "title": "Zero Trust / ZTNA ? starter profile (NIST SP 800-207 / CISA ZTMM)",
+  "description": "Zero-trust starter profile aligning identity, device posture, ZTNA/default-deny access, application protection, data catalog, continuous monitoring and governance evidence from the SWOCTS platform stack.",
+  "open_grc_standards": [
+    "NIST SP 800-207",
+    "CISA Zero Trust Maturity Model"
+  ],
+  "notes": "Starter automation, not certification advice; validate control IDs/thresholds against the organization's OpenGRC framework and compliance owner.",
+  "controls": [
+    {
+      "id": "ZT-IDENTITY",
+      "title": "Identity and MFA",
+      "description": "Identity-provider inventory/authentication events demonstrate centralized identity with MFA-capable IdP.",
+      "threshold": 1,
+      "min_distinct_sources": 1,
+      "match": {
+        "categories": [
+          "identity"
+        ]
+      },
+      "remediation": "Sync Authentik/identity provider read-only inventory and enforce MFA/OIDC for console and ZTNA access."
+    },
+    {
+      "id": "ZT-DEVICE",
+      "title": "Device Posture and Inventory",
+      "description": "Devices/users are inventoried with endpoint and network discovery telemetry.",
+      "threshold": 1,
+      "min_distinct_sources": 1,
+      "match": {
+        "categories": [
+          "inventory"
+        ],
+        "sources": [
+          "scanopy",
+          "wazuh"
+        ]
+      },
+      "remediation": "Run Scanopy discovery and keep Wazuh agents active; review unknown/unmanaged hosts."
+    },
+    {
+      "id": "ZT-PATCH",
+      "title": "Device Patch Posture",
+      "description": "Managed endpoints report current patch posture with no pending security updates.",
+      "threshold": 1,
+      "min_distinct_sources": 1,
+      "match": {
+        "categories": [
+          "patch"
+        ],
+        "sources": [
+          "patchmon"
+        ],
+        "actions": [
+          "current"
+        ]
+      },
+      "remediation": "Remediate PatchMon security updates and await a current posture snapshot; never run generic pkg upgrades on OPNsense."
+    },
+    {
+      "id": "ZT-PHISHING",
+      "title": "Phishing Resilience",
+      "description": "Phishing simulation campaigns show recurring awareness validation.",
+      "threshold": 1,
+      "min_distinct_sources": 1,
+      "match": {
+        "categories": [
+          "phishing"
+        ],
+        "actions": [
+          "completed",
+          "active"
+        ]
+      },
+      "remediation": "Run GoPhish campaigns and retain summary results as awareness evidence."
+    },
+    {
+      "id": "ZT-NETWORK",
+      "title": "ZTNA and Default-Deny Network Access",
+      "description": "Remote/console access is brokered by ZTNA with default-deny, identity/group and MFA-gated policy; management is never exposed.",
+      "threshold": 0,
+      "min_distinct_sources": 1,
+      "context_keys": [
+        "ztna"
+      ],
+      "remediation": "Render/apply the zero-trust plan (Octelium preferred; Pangolin/Newt supported) and attach --ztna-plan context."
+    },
+    {
+      "id": "ZT-APPLICATION",
+      "title": "Application and WAF Protection",
+      "description": "Inbound web applications are protected by WAF/edge telemetry and alert-first rules.",
+      "threshold": 1,
+      "min_distinct_sources": 1,
+      "match": {
+        "sources": [
+          "waf"
+        ],
+        "actions": [
+          "alert",
+          "block",
+          "deny"
+        ]
+      },
+      "remediation": "Keep SWOCTS Edge/Coraza alert-first and validate inbound application protection."
+    },
+    {
+      "id": "ZT-DATA",
+      "title": "Data Catalog and Classification",
+      "description": "Data assets and classifications are cataloged and owned.",
+      "threshold": 1,
+      "min_distinct_sources": 1,
+      "match": {
+        "categories": [
+          "data-governance"
+        ],
+        "sources": [
+          "openmetadata"
+        ],
+        "actions": [
+          "cataloged"
+        ]
+      },
+      "remediation": "Connect OpenMetadata read-only and catalog/classify data assets; pair with OpenGRC data inventory."
+    },
+    {
+      "id": "ZT-MONITORING",
+      "title": "Continuous Monitoring and Access Audit",
+      "description": "Monitoring and reporting telemetry continuously observe health, access and control evidence.",
+      "threshold": 2,
+      "min_distinct_sources": 2,
+      "match": {
+        "categories": [
+          "monitoring",
+          "reporting"
+        ],
+        "actions": [
+          "active",
+          "healthy",
+          "verified"
+        ]
+      },
+      "remediation": "Connect Prometheus/lab-status monitoring and RCCMS Reporting; verify fresh report manifests and monitoring targets."
+    },
+    {
+      "id": "ZT-GOVERNANCE",
+      "title": "Governance, Risk and Evidence",
+      "description": "OpenGRC governance registers and evidence pipeline track controls, assets, risks and evidence.",
+      "threshold": 1,
+      "min_distinct_sources": 1,
+      "match": {
+        "categories": [
+          "governance"
+        ],
+        "sources": [
+          "opengrc"
+        ],
+        "actions": [
+          "governed"
+        ]
+      },
+      "remediation": "Connect OpenGRC read-only inventory and post evidence snapshots to /api/v1/evidence."
+    }
+  ]
+}

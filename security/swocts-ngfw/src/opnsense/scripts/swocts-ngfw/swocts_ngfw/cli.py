@@ -29,6 +29,14 @@ from .openapi_cloud import (
     run_sync_jobs,
     sync_connector,
 )
+from .platform import (
+    PlatformError,
+    collect_platform,
+    inspect_config as inspect_platform_config,
+    list_supported as list_platform_sources,
+    load_config as load_platform_config,
+    validate_config as validate_platform_config,
+)
 from .policy import compile_policy, evaluate, load_policy, validate_policy
 from .reporting import summarize, write_report
 from .reputation import ReputationEngine, load_domain_list, load_feed
@@ -330,6 +338,11 @@ def _cmd_compliance(args) -> int:
             context["release"] = context_info_from_file(args.release_manifest, "release")
         if args.backup_file:
             context["backup"] = context_info_from_file(args.backup_file, "backup")
+        if getattr(args, "ztna_plan", None):
+            context["ztna"] = context_info_from_file(args.ztna_plan, "ztna")
+        if getattr(args, "platform_events", None):
+            extra_events = _load_events(args.platform_events)
+            events = list(events) + extra_events
         if args.context:
             extra = json.loads(Path(args.context).read_text(encoding="utf-8"))
             if not isinstance(extra, dict):
@@ -375,6 +388,42 @@ def _cmd_compliance(args) -> int:
         }, indent=1))
         return 0
     except ComplianceError as exc:
+        print(json.dumps({"status": "error", "message": str(exc)}, indent=1))
+        return 2
+
+
+def _cmd_platform(args) -> int:
+    action = getattr(args, "platform_action", "")
+    try:
+        if action == "sources":
+            print(json.dumps(list_platform_sources(), indent=1))
+            return 0
+        if not getattr(args, "config", None):
+            raise PlatformError("--config is required")
+        if action == "validate":
+            config = load_platform_config(args.config)
+            errors = validate_platform_config(config)
+            if errors:
+                print(json.dumps({"status": "error", "errors": errors}, indent=1))
+                return 2
+            print(json.dumps({"status": "ok", "config": args.config, "sources": len(config.get("sources") or [])}, indent=1))
+            return 0
+        if action == "inspect":
+            config = load_platform_config(args.config)
+            result = inspect_platform_config(config)
+            print(json.dumps(result, indent=1, sort_keys=True))
+            return 0 if result.get("valid") else 2
+        if action == "collect":
+            result = collect_platform(
+                args.config,
+                dry_run=bool(getattr(args, "dry_run", False)),
+                out_events=getattr(args, "out_events", None),
+                now=getattr(args, "now", None),
+            )
+            print(json.dumps(result, indent=1, sort_keys=True))
+            return 0 if result.get("status") in ("ok", "partial", "planned") else 1
+        raise PlatformError(f"unknown platform action: {action}")
+    except PlatformError as exc:
         print(json.dumps({"status": "error", "message": str(exc)}, indent=1))
         return 2
 
@@ -614,12 +663,31 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--manifest", help="compiled NGFW manifest.json for CM-3 evidence context")
     p.add_argument("--release-manifest", help="release/signing manifest for SI-7/SR-3/SR-11 evidence context")
     p.add_argument("--backup-file", help="config backup reference for CP-9 evidence context")
+    p.add_argument("--ztna-plan", help="zero-trust/ZTNA plan JSON (e.g. zero-trust-plan.json) for AC-3/AC-17/ZTNA context")
+    p.add_argument("--platform-events", help="optional platform telemetry events JSONL (from 'platform collect') merged with --events")
     p.add_argument("--context", help="additional JSON context object file")
     p.add_argument("--url", help="OpenGRC base URL or /api/v1/evidence endpoint (with --post)")
     p.add_argument("--token-file", help="OpenGRC evidence.write token file (with --post)")
     p.add_argument("--post", action="store_true", help="POST all control evidence payloads to OpenGRC")
     p.add_argument("--list-profiles", action="store_true", help="list available built-in compliance profiles and exit")
     p.set_defaults(func=_cmd_compliance)
+
+    p = sub.add_parser("platform", help="collect read-only telemetry from Wazuh, PatchMon, OpenGRC, GoPhish, OpenMetadata, Scanopy, monitoring and reporting")
+    psub = p.add_subparsers(dest="platform_action", required=True)
+    q = psub.add_parser("sources", help="list supported platform connector types and credential reference keys")
+    q.set_defaults(func=_cmd_platform)
+    q = psub.add_parser("validate", help="validate a platform sources config")
+    q.add_argument("--config", required=True)
+    q.set_defaults(func=_cmd_platform)
+    q = psub.add_parser("inspect", help="show sources and credential references without revealing secret values")
+    q.add_argument("--config", required=True)
+    q.set_defaults(func=_cmd_platform)
+    q = psub.add_parser("collect", help="collect platform telemetry into a normalized events snapshot")
+    q.add_argument("--config", required=True)
+    q.add_argument("--dry-run", action="store_true", help="validate/plan sources without network calls or file writes")
+    q.add_argument("--out-events", help="override output events JSONL path")
+    q.add_argument("--now", help="override observed timestamp (ISO-8601, for testing)")
+    q.set_defaults(func=_cmd_platform)
     return parser
 
 

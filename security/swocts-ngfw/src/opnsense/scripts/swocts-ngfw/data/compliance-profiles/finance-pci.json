@@ -3,7 +3,7 @@
   "framework": "PCI-DSS-v4.0",
   "industry": "finance",
   "title": "PCI DSS v4.0 ? finance starter profile",
-  "description": "Finance/payments perimeter starter profile focused on boundary controls, configuration integrity, TLS, anti-malware, access review, audit logs, vulnerability management and incident response.",
+  "description": "Finance/payments perimeter starter profile with platform connectors and zero-trust context focused on boundary controls, configuration integrity, TLS, anti-malware, access review, audit logs, vulnerability management and incident response.",
   "open_grc_standards": [
     "PCI DSS v4.0"
   ],
@@ -91,7 +91,14 @@
           "crowdsec",
           "waf",
           "tls-inspection",
-          "cloud:*"
+          "cloud:*",
+          "patchmon",
+          "scanopy",
+          "monitoring",
+          "reporting",
+          "gophish",
+          "openmetadata",
+          "opengrc"
         ]
       },
       "remediation": "Verify collector sources and log retention."
@@ -156,6 +163,88 @@
         ]
       },
       "remediation": "Maintain incident playbooks and OpenGRC evidence."
+    },
+    {
+      "id": "RA-2",
+      "title": "Security Categorization",
+      "description": "Data catalog metadata and classification tags identify and categorize data assets.",
+      "threshold": 1,
+      "min_distinct_sources": 1,
+      "match": {
+        "categories": [
+          "data-governance"
+        ],
+        "sources": [
+          "openmetadata"
+        ],
+        "actions": [
+          "cataloged"
+        ]
+      },
+      "remediation": "Connect OpenMetadata with a read-only token and catalog/classify databases, tables and owners."
+    },
+    {
+      "id": "6.3",
+      "title": "Security Vulnerabilities Identified and Addressed",
+      "description": "Vulnerability and patch telemetry from Wazuh/PatchMon identifies and tracks remediation of security vulnerabilities.",
+      "threshold": 1,
+      "min_distinct_sources": 1,
+      "match": {
+        "categories": [
+          "patch",
+          "vulnerability"
+        ],
+        "sources": [
+          "wazuh",
+          "patchmon"
+        ]
+      },
+      "remediation": "Maintain PatchMon patch posture and Wazuh vulnerability alerts; remediate pending security updates."
+    },
+    {
+      "id": "12.6",
+      "title": "Security Awareness Education",
+      "description": "Phishing simulation campaigns demonstrate recurring security awareness education.",
+      "threshold": 1,
+      "min_distinct_sources": 1,
+      "match": {
+        "categories": [
+          "phishing"
+        ],
+        "actions": [
+          "completed",
+          "active"
+        ]
+      },
+      "remediation": "Run GoPhish campaigns and retain summary results as awareness education evidence."
+    },
+    {
+      "id": "12.5.2",
+      "title": "PCI DSS Scope Documented and Confirmed",
+      "description": "Network discovery inventory supports documenting and confirming cardholder-data environment scope.",
+      "threshold": 1,
+      "min_distinct_sources": 1,
+      "match": {
+        "categories": [
+          "inventory"
+        ],
+        "sources": [
+          "scanopy",
+          "wazuh"
+        ]
+      },
+      "remediation": "Run Scanopy discovery and review discovered hosts/services against the PCI scope."
+    },
+    {
+      "id": "1.4",
+      "title": "Network Connections Between Trusted and Untrusted Networks",
+      "description": "Zero-trust ZTNA policy enforces default-deny, identity/MFA-gated access with no direct management exposure.",
+      "threshold": 0,
+      "min_distinct_sources": 1,
+      "context_keys": [
+        "ztna"
+      ],
+      "remediation": "Attach zero-trust plan context (--ztna-plan zero-trust-plan.json); never expose OPNsense WebGUI/SSH via ZTNA/WAF."
     }
   ]
 }

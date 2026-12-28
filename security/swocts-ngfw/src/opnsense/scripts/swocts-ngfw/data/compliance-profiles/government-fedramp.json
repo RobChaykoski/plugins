@@ -3,11 +3,12 @@
   "framework": "NIST-800-53r5",
   "industry": "government",
   "title": "NIST 800-53r5 / FedRAMP ? government starter profile",
-  "description": "Federal/regulated government baseline using SWOCTS telemetry and release/evidence context.",
+  "description": "Federal/regulated government baseline using SWOCTS telemetry, platform connectors, zero-trust context and release/evidence context.",
   "open_grc_standards": [
-    "NIST-800-53r5"
+    "NIST-800-53r5",
+    "NIST SP 800-207"
   ],
-  "notes": "Federal/regulated government baseline using SWOCTS telemetry and release/evidence context. This profile is a starter mapping for telemetry/evidence automation, not legal or certification advice; validate control IDs and thresholds against the organization's OpenGRC framework and compliance owner.",
+  "notes": "Starter automation, not legal/certification advice; validate control IDs and thresholds against the organization's OpenGRC framework and compliance owner.",
   "controls": [
     {
       "id": "AC-2",
@@ -47,7 +48,14 @@
           "crowdsec",
           "waf",
           "tls-inspection",
-          "cloud:*"
+          "cloud:*",
+          "patchmon",
+          "scanopy",
+          "monitoring",
+          "reporting",
+          "gophish",
+          "openmetadata",
+          "opengrc"
         ]
       },
       "threshold": 1,
@@ -83,7 +91,14 @@
           "crowdsec",
           "waf",
           "tls-inspection",
-          "cloud:*"
+          "cloud:*",
+          "patchmon",
+          "scanopy",
+          "monitoring",
+          "reporting",
+          "gophish",
+          "openmetadata",
+          "opengrc"
         ]
       },
       "threshold": 1,
@@ -102,7 +117,14 @@
           "crowdsec",
           "waf",
           "tls-inspection",
-          "cloud:*"
+          "cloud:*",
+          "patchmon",
+          "scanopy",
+          "monitoring",
+          "reporting",
+          "gophish",
+          "openmetadata",
+          "opengrc"
         ]
       },
       "threshold": 1,
@@ -192,7 +214,9 @@
       "description": "Endpoint/agent or vulnerability-relevant alerts are collected for remediation monitoring.",
       "match": {
         "sources": [
-          "wazuh"
+          "wazuh",
+          "patchmon",
+          "monitoring"
         ]
       },
       "threshold": 1,
@@ -235,7 +259,8 @@
       "description": "Wazuh/agent security alerts provide flaw/remediation-relevant telemetry.",
       "match": {
         "sources": [
-          "wazuh"
+          "wazuh",
+          "patchmon"
         ]
       },
       "threshold": 1,
@@ -254,7 +279,14 @@
           "crowdsec",
           "waf",
           "tls-inspection",
-          "cloud:*"
+          "cloud:*",
+          "patchmon",
+          "scanopy",
+          "monitoring",
+          "reporting",
+          "gophish",
+          "openmetadata",
+          "opengrc"
         ]
       },
       "threshold": 1,
@@ -290,6 +322,81 @@
         "release"
       ],
       "remediation": "Verify images with repo.pub and attach the release/signing manifest record."
+    },
+    {
+      "id": "AT-2",
+      "title": "Literacy Training and Awareness",
+      "description": "Phishing simulation campaigns demonstrate recurring security awareness training.",
+      "threshold": 1,
+      "min_distinct_sources": 1,
+      "match": {
+        "categories": [
+          "phishing"
+        ],
+        "actions": [
+          "completed",
+          "active"
+        ]
+      },
+      "remediation": "Run a phishing simulation campaign in GoPhish and keep campaign results as awareness-training evidence."
+    },
+    {
+      "id": "CM-8",
+      "title": "System Component Inventory",
+      "description": "Network/host discovery and endpoint inventory enumerate perimeter-connected components.",
+      "threshold": 1,
+      "min_distinct_sources": 1,
+      "match": {
+        "categories": [
+          "inventory"
+        ],
+        "sources": [
+          "scanopy",
+          "wazuh"
+        ]
+      },
+      "remediation": "Run Scanopy discovery on schedule and keep Wazuh agents enrolled/active so inventory is current."
+    },
+    {
+      "id": "RA-2",
+      "title": "Security Categorization",
+      "description": "Data catalog metadata and classification tags identify and categorize data assets.",
+      "threshold": 1,
+      "min_distinct_sources": 1,
+      "match": {
+        "categories": [
+          "data-governance"
+        ],
+        "sources": [
+          "openmetadata"
+        ],
+        "actions": [
+          "cataloged"
+        ]
+      },
+      "remediation": "Connect OpenMetadata with a read-only token and catalog/classify databases, tables and owners."
+    },
+    {
+      "id": "AC-3",
+      "title": "Access Enforcement",
+      "description": "Zero-trust ZTNA access policy enforces default-deny, identity/group and MFA-gated access.",
+      "threshold": 0,
+      "min_distinct_sources": 1,
+      "context_keys": [
+        "ztna"
+      ],
+      "remediation": "Render/attach the zero-trust plan context (--ztna-plan zero-trust-plan.json) and apply it in Octelium/Pangolin + Authentik."
+    },
+    {
+      "id": "AC-17",
+      "title": "Remote Access",
+      "description": "Remote administration/console access is brokered by ZTNA with identity, MFA and no direct management exposure.",
+      "threshold": 0,
+      "min_distinct_sources": 1,
+      "context_keys": [
+        "ztna"
+      ],
+      "remediation": "Render/attach the zero-trust plan context (--ztna-plan zero-trust-plan.json); never expose OPNsense WebGUI/SSH via ZTNA/WAF."
     }
   ]
 }

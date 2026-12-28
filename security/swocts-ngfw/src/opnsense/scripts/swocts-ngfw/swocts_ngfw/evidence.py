@@ -22,6 +22,28 @@ def sha256_canonical(data: Any) -> str:
     return hashlib.sha256(canonical_json_bytes(data)).hexdigest()
 
 
+def normalize_for_opengrc(value: Any) -> Any:
+    """Match OpenGRC/Laravel request normalization before hashing evidence.
+
+    OpenGRC validates evidence through Laravel's ``ConvertEmptyStringsToNull``
+    middleware, so any empty string nested in the JSON payload becomes ``null``
+    before the server re-computes the canonical SHA-256. Normalizing here keeps
+    gap/partial control evidence (empty timestamps/digests) hash-compatible with
+    the live ingestion endpoint.
+    """
+    if isinstance(value, dict):
+        # PHP's json_decode(..., true) turns both {} and [] into an empty PHP
+        # array, which json_encode then emits as []; mirror that for hashing.
+        if not value:
+            return []
+        return {str(k): normalize_for_opengrc(v) for k, v in value.items()}
+    if isinstance(value, list):
+        return [normalize_for_opengrc(v) for v in value]
+    if isinstance(value, str) and value == "":
+        return None
+    return value
+
+
 def build_evidence(events: Iterable[Event | dict[str, Any]], decisions: Iterable[Any] | None = None,
                    title: str = "SWOCTS NGFW snapshot", evidence_type: str = "detection-coverage",
                    asset_identifier: str | None = None, control_identifier: str | None = None,
@@ -39,6 +61,7 @@ def build_evidence(events: Iterable[Event | dict[str, Any]], decisions: Iterable
     }
     if extra:
         evidence["extra"] = extra
+    evidence = normalize_for_opengrc(evidence)
     digest = sha256_canonical(evidence)
     payload: dict[str, Any] = {
         "id": f"swocts-ngfw-{digest[:24]}",

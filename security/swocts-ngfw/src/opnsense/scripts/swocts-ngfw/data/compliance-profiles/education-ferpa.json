@@ -3,7 +3,7 @@
   "framework": "FERPA",
   "industry": "education",
   "title": "FERPA-focused ? education starter profile",
-  "description": "Education/FERPA-focused perimeter starter profile; FERPA is process-oriented, so control IDs are illustrative perimeter/security mappings to align with OpenGRC controls.",
+  "description": "Education/FERPA-focused perimeter starter profile with platform connectors and zero-trust context; FERPA is process-oriented, so control IDs are illustrative perimeter/security mappings to align with OpenGRC controls.",
   "open_grc_standards": [
     "FERPA"
   ],
@@ -36,7 +36,14 @@
           "crowdsec",
           "waf",
           "tls-inspection",
-          "cloud:*"
+          "cloud:*",
+          "patchmon",
+          "scanopy",
+          "monitoring",
+          "reporting",
+          "gophish",
+          "openmetadata",
+          "opengrc"
         ]
       },
       "remediation": "Verify collector sources and record access/security events."
@@ -147,6 +154,70 @@
         "release"
       ],
       "remediation": "Provide signed release verification record."
+    },
+    {
+      "id": "FERPA-AT-2",
+      "title": "Security Awareness Training",
+      "description": "Phishing simulation campaigns demonstrate recurring security awareness training.",
+      "threshold": 1,
+      "min_distinct_sources": 1,
+      "match": {
+        "categories": [
+          "phishing"
+        ],
+        "actions": [
+          "completed",
+          "active"
+        ]
+      },
+      "remediation": "Run GoPhish campaigns and retain summary results as training evidence."
+    },
+    {
+      "id": "FERPA-CM-8",
+      "title": "Device and Network Inventory",
+      "description": "Network discovery and endpoint inventory enumerate devices accessing education records.",
+      "threshold": 1,
+      "min_distinct_sources": 1,
+      "match": {
+        "categories": [
+          "inventory"
+        ],
+        "sources": [
+          "scanopy",
+          "wazuh"
+        ]
+      },
+      "remediation": "Keep Scanopy discovery and Wazuh agent inventory current."
+    },
+    {
+      "id": "FERPA-RA-2",
+      "title": "Data Catalog and Classification",
+      "description": "Data catalog metadata/classification identifies stores containing education records.",
+      "threshold": 1,
+      "min_distinct_sources": 1,
+      "match": {
+        "categories": [
+          "data-governance"
+        ],
+        "sources": [
+          "openmetadata"
+        ],
+        "actions": [
+          "cataloged"
+        ]
+      },
+      "remediation": "Catalog and classify data stores in OpenMetadata with a read-only token."
+    },
+    {
+      "id": "FERPA-AC-17",
+      "title": "Remote Access",
+      "description": "Remote console/administration access is brokered by ZTNA with MFA and default-deny policy.",
+      "threshold": 0,
+      "min_distinct_sources": 1,
+      "context_keys": [
+        "ztna"
+      ],
+      "remediation": "Attach zero-trust plan context (--ztna-plan zero-trust-plan.json)."
     }
   ]
 }
