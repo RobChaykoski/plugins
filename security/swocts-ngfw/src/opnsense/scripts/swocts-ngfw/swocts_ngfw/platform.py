@@ -451,37 +451,41 @@ def fetch_wazuh(client: PlatformHttp, source: dict[str, Any], opts: dict[str, An
     warnings: list[str] = []
     events: list[Event] = []
     headers = _wazuh_auth_headers(client)
-    alerts_path = str(opts.get("alerts_path") or "/alerts?limit=200")
+    alerts_path = str(opts.get("alerts_path") or "").strip()
     agents_path = str(opts.get("agents_path") or "/agents?limit=500")
-    alerts_payload, err = _try_get(client, alerts_path, headers=headers, auth=False)
     alerts: list[dict[str, Any]] = []
-    if err:
-        warnings.append(f"alerts: {err}")
-    elif alerts_payload is not None:
-        try:
-            from .normalize import normalize_wazuh_alert
-            alerts = _extract_items(alerts_payload)
-            for obj in alerts:
-                base = normalize_wazuh_alert(obj)
-                rule = obj.get("rule") if isinstance(obj.get("rule"), dict) else {}
-                agent = obj.get("agent") if isinstance(obj.get("agent"), dict) else {}
-                events.append(_event(
-                    ts=base.ts or now, source="wazuh", kind="alert",
-                    category=_wazuh_category(obj, base.category),
-                    action=base.action or "alert", severity=base.severity,
-                    signature=base.signature or _safe_text(rule.get("description"), 200),
-                    signature_id=base.signature_id, app=base.app,
-                    metadata={
-                        "platform": "wazuh-api",
-                        "agent_name": _safe_text(_first(agent, "name")),
-                        "agent_id": _safe_text(_first(agent, "id")),
-                        "groups": [str(g) for g in (rule.get("groups") or [])[:8]],
-                        "rule_level": _safe_text(_first(rule, "level")),
-                        "location": _safe_text(obj.get("location")),
-                    },
-                ))
-        except Exception as exc:  # noqa: BLE001
-            warnings.append(f"alerts normalization: {type(exc).__name__}")
+    if alerts_path:
+        # Wazuh Manager API v4 does not expose /alerts (alerts live in the
+        # Wazuh indexer or alerts.json). Only call an explicit override path;
+        # the default path is empty so normal collection only uses /agents.
+        alerts_payload, err = _try_get(client, alerts_path, headers=headers, auth=False)
+        if err:
+            warnings.append(f"alerts: {err}")
+        elif alerts_payload is not None:
+            try:
+                from .normalize import normalize_wazuh_alert
+                alerts = _extract_items(alerts_payload)
+                for obj in alerts:
+                    base = normalize_wazuh_alert(obj)
+                    rule = obj.get("rule") if isinstance(obj.get("rule"), dict) else {}
+                    agent = obj.get("agent") if isinstance(obj.get("agent"), dict) else {}
+                    events.append(_event(
+                        ts=base.ts or now, source="wazuh", kind="alert",
+                        category=_wazuh_category(obj, base.category),
+                        action=base.action or "alert", severity=base.severity,
+                        signature=base.signature or _safe_text(rule.get("description"), 200),
+                        signature_id=base.signature_id, app=base.app,
+                        metadata={
+                            "platform": "wazuh-api",
+                            "agent_name": _safe_text(_first(agent, "name")),
+                            "agent_id": _safe_text(_first(agent, "id")),
+                            "groups": [str(g) for g in (rule.get("groups") or [])[:8]],
+                            "rule_level": _safe_text(_first(rule, "level")),
+                            "location": _safe_text(obj.get("location")),
+                        },
+                    ))
+            except Exception as exc:  # noqa: BLE001
+                warnings.append(f"alerts normalization: {type(exc).__name__}")
     agents_payload, err = _try_get(client, agents_path, headers=headers, auth=False)
     agents: list[dict[str, Any]] = []
     if err:
@@ -495,7 +499,7 @@ def fetch_wazuh(client: PlatformHttp, source: dict[str, Any], opts: dict[str, An
             active += 1 if is_active else 0
             os_info = agent.get("os") if isinstance(agent.get("os"), dict) else {}
             events.append(_event(
-                ts=str(agent.get("last_keep_alive") or now), source="wazuh", kind="endpoint",
+                ts=str(_first(agent, "lastKeepAlive", "last_keep_alive", default=now)), source="wazuh", kind="endpoint",
                 category="inventory",
                 action="active" if is_active else ("pending" if status == "pending" else "disconnected"),
                 severity="info" if is_active else "warning",
@@ -503,11 +507,12 @@ def fetch_wazuh(client: PlatformHttp, source: dict[str, Any], opts: dict[str, An
                 signature_id=_safe_text(_first(agent, "id")),
                 metadata={
                     "platform": "wazuh-api", "status": status or "unknown",
-                    "ip": _safe_text(_first(agent, "ip")),
+                    "ip": _safe_text(_first(agent, "ip", "registerIP", "register_ip")),
                     "os": _safe_text(_first(os_info, "name", "platform")),
                     "os_version": _safe_text(_first(os_info, "version")),
                     "agent_version": _safe_text(_first(agent, "version")),
                     "groups": [str(g) for g in (agent.get("group") or [])[:6]] if isinstance(agent.get("group"), list) else [],
+                    "node": _safe_text(_first(agent, "node_name")),
                 },
             ))
         events.append(_event(
@@ -1352,7 +1357,7 @@ def list_supported() -> dict[str, Any]:
     return {
         "schema": PLATFORM_SCHEMA,
         "types": [
-            {"type": "wazuh", "reads": ["alerts", "agents"], "auth": "bearer token or username/password (token exchange)"},
+            {"type": "wazuh", "reads": ["agents", "optional alerts override path (Manager API v4 has no /alerts by default; alerts live in the indexer or alerts.json)"], "auth": "bearer token or username/password (token exchange)"},
             {"type": "patchmon", "reads": ["fleet stats", "hosts", "patch runs"], "auth": "basic (key:secret)"},
             {"type": "opengrc", "reads": ["standards/controls/applications/assets/risks/policies/audits/vendors", "assets"], "auth": "bearer token"},
             {"type": "gophish", "reads": ["campaigns", "groups", "templates", "pages"], "auth": "bearer API key"},
