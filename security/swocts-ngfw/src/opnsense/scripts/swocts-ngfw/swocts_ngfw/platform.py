@@ -25,6 +25,7 @@ import base64
 import hashlib
 import json
 import os
+import re
 import ssl
 import time
 import urllib.error
@@ -49,6 +50,7 @@ SUPPORTED_TYPES = (
     "prometheus",
     "lab_status",
     "reporting",
+    "waf",
 )
 
 # Direct secret keys that must never appear in platform config/auth objects.
@@ -406,6 +408,12 @@ def _event(**kwargs: Any) -> Event:
         signature=_safe_text(kwargs.get("signature"), 200),
         signature_id=_safe_text(kwargs.get("signature_id"), 120),
         app=_safe_text(kwargs.get("app"), 80),
+        domain=_safe_text(kwargs.get("domain"), 160),
+        http_host=_safe_text(kwargs.get("http_host"), 160),
+        http_method=_safe_text(kwargs.get("http_method"), 20),
+        http_url=_safe_text(kwargs.get("http_url"), 300),
+        src_ip=_safe_text(kwargs.get("src_ip"), 80),
+        dst_ip=_safe_text(kwargs.get("dst_ip"), 80),
         metadata=metadata,
     )
     return event
@@ -544,11 +552,15 @@ def fetch_patchmon(client: PlatformHttp, source: dict[str, Any], opts: dict[str,
         security = _to_int(_first(payload, "security_updates", default=0))
         needing = _to_int(_first(payload, "hosts_needing_updates", default=0))
         awaiting = _to_int(_first(payload, "awaiting_data_hosts", default=0))
-        under = security > 0 or needing > 0 or awaiting > 0
+        # Zero-trust patch posture is about pending *security* updates (and
+        # stale/awaiting hosts). Routine package updates (e.g. a rolling
+        # workstation distro) stay visible in metadata but do not keep a
+        # security posture control in gap forever.
+        under = security > 0 or awaiting > 0
         events.append(_event(
             ts=now, source="patchmon", kind="patch-summary", category="patch",
             action="updates-pending" if under else "current",
-            severity="high" if security > 0 else ("medium" if needing > 0 or awaiting > 0 else "info"),
+            severity="high" if security > 0 else ("medium" if awaiting > 0 else "info"),
             signature="PatchMon fleet patch posture",
             metadata={
                 "platform": "patchmon",
@@ -1219,6 +1231,87 @@ def fetch_reporting(client: PlatformHttp, source: dict[str, Any], opts: dict[str
     return events, warnings
 
 
+def _waf_severity(raw: str) -> str:
+    value = str(raw or "").strip().lower()
+    if value in ("critical", "high", "error"):
+        return "high"
+    if value in ("warning", "warn", "medium"):
+        return "medium"
+    return "low"
+
+
+_WAF_PAIR_RE = re.compile(r'\[(client|file|line|id|rev|msg|data|severity|ver|maturity|accuracy|hostname|uri|unique_id) "((?:[^"\\]|\\.)*)"\]')
+_WAF_TAG_RE = re.compile(r'\[tag "([^"]*)"\]')
+
+
+def fetch_waf(client: PlatformHttp, source: dict[str, Any], opts: dict[str, Any], now: str) -> tuple[list[Event], list[str]]:
+    """Parse Caddy/Coraza JSON log lines (logger http.handlers.waf) into WAF events."""
+    raw_path = str(opts.get("log_path") or opts.get("path") or source.get("path") or "").strip()
+    if not raw_path:
+        raise PlatformError("waf requires path or options.log_path")
+    path = Path(os.path.expanduser(raw_path))
+    if not path.is_file():
+        raise PlatformError(f"waf log not found: {raw_path}")
+    events: list[Event] = []
+    warnings: list[str] = []
+    try:
+        lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
+    except OSError as exc:
+        raise PlatformError(f"cannot read waf log: {type(exc).__name__}") from exc
+    # Bound work on large logs: keep the most recent lines.
+    max_lines = max(1, int(opts.get("max_lines", 5000)))
+    if len(lines) > max_lines:
+        lines = lines[-max_lines:]
+    for raw in lines:
+        line = raw.strip()
+        if not line or '"http.handlers.waf"' not in line:
+            continue
+        try:
+            obj = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        if not isinstance(obj, dict) or obj.get("logger") != "http.handlers.waf":
+            continue
+        msg_text = str(obj.get("msg") or "")
+        if "Coraza:" not in msg_text:
+            continue
+        pairs = {m.group(1): m.group(2) for m in _WAF_PAIR_RE.finditer(msg_text)}
+        rule_id = str(pairs.get("id") or "").strip()
+        if not rule_id:
+            continue
+        action = "block" if any(tok in msg_text.lower() for tok in ("access denied", "blocked", "request blocked")) else "alert"
+        ts = ""
+        try:
+            ts = datetime.fromtimestamp(float(obj.get("ts")), timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
+        except (TypeError, ValueError, OSError):
+            ts = now
+        tags = _WAF_TAG_RE.findall(msg_text)
+        uri = _safe_text(pairs.get("uri"), 300)
+        rule_msg = _safe_text(pairs.get("msg"), 200)
+        events.append(_event(
+            ts=ts, source="waf", kind="alert", category="web-attack",
+            action=action, severity=_waf_severity(pairs.get("severity", "")),
+            signature=rule_msg or f"Coraza rule {rule_id}", signature_id=rule_id,
+            app="http", http_url=uri, domain=_safe_text(pairs.get("hostname"), 160),
+            metadata={
+                "platform": "swocts-edge-coraza",
+                "rule_id": rule_id,
+                "rule_file": _safe_text(pairs.get("file"), 200),
+                "rule_line": _safe_text(pairs.get("line"), 20),
+                "severity_raw": _safe_text(pairs.get("severity"), 40),
+                "client": _safe_text(pairs.get("client"), 80),
+                "uri": uri,
+                "matched_data": _safe_text(pairs.get("data"), 200),
+                "unique_id": _safe_text(pairs.get("unique_id"), 80),
+                "tags": [_safe_text(t, 80) for t in tags[:12]],
+                "log_level": _safe_text(obj.get("level"), 20),
+            },
+        ))
+    if not events:
+        warnings.append("no Coraza WAF rule events found in log")
+    return events, warnings
+
+
 FETCHERS: dict[str, Callable[[PlatformHttp, dict[str, Any], dict[str, Any], str], tuple[list[Event], list[str]]]] = {
     "wazuh": fetch_wazuh,
     "patchmon": fetch_patchmon,
@@ -1229,6 +1322,7 @@ FETCHERS: dict[str, Callable[[PlatformHttp, dict[str, Any], dict[str, Any], str]
     "prometheus": fetch_prometheus,
     "lab_status": fetch_lab_status,
     "reporting": fetch_reporting,
+    "waf": fetch_waf,
 }
 
 
@@ -1290,6 +1384,9 @@ def validate_config(config: dict[str, Any]) -> list[str]:
             archive = options.get("archive_path") or src.get("path")
             if not url and not archive:
                 errors.append(f"{label}: reporting requires url (health endpoint) or options.archive_path")
+        elif stype == "waf":
+            if not (options.get("log_path") or options.get("path") or src.get("path")):
+                errors.append(f"{label}: waf requires path or options.log_path")
         elif not url:
             errors.append(f"{label}.url is required for type {stype}")
         if "verify_tls" in src and not isinstance(src.get("verify_tls"), bool):
@@ -1373,6 +1470,7 @@ def list_supported() -> dict[str, Any]:
             {"type": "prometheus", "reads": ["alerts", "targets", "rules"], "auth": "none (optional bearer if exposed)"},
             {"type": "lab_status", "reads": ["/metrics aggregate health"], "auth": "none"},
             {"type": "reporting", "reads": ["/api/health", "report archive manifests"], "auth": "none (health/archive only)"},
+            {"type": "waf", "reads": ["Caddy/Coraza JSON log lines (logger http.handlers.waf)"], "auth": "none (local log file path/log_path)"},
         ],
         "auth_reference_keys": sorted(ALLOWED_AUTH_KEYS - {"mode"}),
         "secret_keys_rejected": sorted(SECRET_KEYS),
@@ -1438,11 +1536,18 @@ def collect_platform(config_path: str | Path, transport: Transport | None = None
         if not src.get("enabled", True):
             source_results.append({"name": name, "type": stype, "status": "disabled", "events": 0})
             continue
-        client = PlatformHttp(src, transport=transport)
-        opts = src.get("options") if isinstance(src.get("options"), dict) else {}
+        src_run = json.loads(json.dumps(src))
+        if isinstance(src_run.get("path"), str) and src_run["path"] and not Path(src_run["path"]).is_absolute():
+            src_run["path"] = str(_resolve_path(base, src_run["path"]).resolve())
+        opts = src_run.get("options") if isinstance(src_run.get("options"), dict) else {}
+        for key in ("log_path", "path", "archive_path"):
+            value = opts.get(key)
+            if isinstance(value, str) and value and not Path(value).is_absolute():
+                opts[key] = str(_resolve_path(base, value).resolve())
+        client = PlatformHttp(src_run, transport=transport)
         try:
             fetcher = FETCHERS[stype]
-            events, warnings = fetcher(client, src, opts, observed_at)
+            events, warnings = fetcher(client, src_run, opts, observed_at)
             all_events.extend(ev.to_dict() for ev in events)
             status = "partial" if warnings else "ok"
             entry = {
