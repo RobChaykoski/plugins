@@ -51,6 +51,7 @@ SUPPORTED_TYPES = (
     "lab_status",
     "reporting",
     "waf",
+    "octelium",
 )
 
 # Direct secret keys that must never appear in platform config/auth objects.
@@ -1312,6 +1313,97 @@ def fetch_waf(client: PlatformHttp, source: dict[str, Any], opts: dict[str, Any]
     return events, warnings
 
 
+_OCTELIUM_TS_RE = re.compile(r"^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2})(?:\.(\d+))?(Z|[+-]\d{2}:\d{2})$")
+
+
+def _octelium_ts(value: Any, fallback: str) -> str:
+    text = str(value or "").strip()
+    match = _OCTELIUM_TS_RE.match(text)
+    if not match:
+        return fallback
+    tz = "+00:00" if match.group(3) == "Z" else match.group(3)
+    try:
+        dt = datetime.fromisoformat(f"{match.group(1)}{tz}").astimezone(timezone.utc).replace(microsecond=0)
+        return dt.isoformat().replace("+00:00", "Z")
+    except ValueError:
+        return fallback
+
+
+def fetch_octelium(client: PlatformHttp, source: dict[str, Any], opts: dict[str, Any], now: str) -> tuple[list[Event], list[str]]:
+    """Parse normalized Octelium OTel AccessLog JSONL into ZTNA audit events."""
+    raw_path = str(opts.get("log_path") or opts.get("path") or source.get("path") or "").strip()
+    if not raw_path:
+        raise PlatformError("octelium requires path or options.log_path")
+    path = Path(os.path.expanduser(raw_path))
+    if not path.is_file():
+        raise PlatformError(f"octelium log not found: {raw_path}")
+    events: list[Event] = []
+    warnings: list[str] = []
+    try:
+        lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
+    except OSError as exc:
+        raise PlatformError(f"cannot read octelium log: {type(exc).__name__}") from exc
+    max_lines = max(1, int(opts.get("max_lines", 5000)))
+    if len(lines) > max_lines:
+        lines = lines[-max_lines:]
+    for raw in lines:
+        line = raw.strip()
+        if not line:
+            continue
+        try:
+            obj = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        if not isinstance(obj, dict):
+            continue
+        octo = obj.get("octelium") if isinstance(obj.get("octelium"), dict) else None
+        if not octo or octo.get("kind") != "AccessLog":
+            continue
+        status = str(octo.get("status") or "").upper()
+        action = "allowed" if status == "ALLOWED" else ("denied" if status == "DENIED" else "unknown")
+        http = octo.get("http") if isinstance(octo.get("http"), dict) else {}
+        network = octo.get("network") if isinstance(octo.get("network"), dict) else {}
+        downstream = network.get("downstream") if isinstance(network.get("downstream"), dict) else {}
+        code = _to_int(http.get("code", 0))
+        severity = "medium" if action == "denied" or code >= 500 else "info"
+        mode = _safe_text(octo.get("mode"), 24)
+        service = _safe_text(octo.get("service"), 160)
+        ts = _octelium_ts(
+            _first(octo, "createdAt", "endedAt", "startedAt", default=""),
+            now,
+        )
+        signature = f"Octelium ZTNA {action}" + (f" ({mode})" if mode else "")
+        events.append(_event(
+            ts=ts, source="octelium", kind="ztna-access", category="ztna-access",
+            action=action, severity=severity,
+            signature=signature,
+            signature_id=_safe_text(_first(octo, "id", "serviceName", default=""), 120),
+            app=mode.lower(), domain=service,
+            http_method=_safe_text(http.get("method"), 20),
+            http_url=_safe_text(http.get("path") or http.get("uri"), 300),
+            http_host=_safe_text(octo.get("serviceName") or service, 160),
+            src_ip=_safe_text(_first(downstream, "ip", default="") or network.get("forwardedClientIP", ""), 80),
+            metadata={
+                "platform": "octelium",
+                "mode": mode,
+                "service": service,
+                "service_name": _safe_text(octo.get("serviceName"), 120),
+                "namespace": _safe_text(octo.get("namespace"), 80),
+                "user": _safe_text(octo.get("user"), 120),
+                "is_anonymous": bool(octo.get("isAnonymous", False)),
+                "is_public": bool(octo.get("isPublic", False)),
+                "reason": _safe_text(octo.get("reason"), 80),
+                "policy": _safe_text(octo.get("policy"), 120),
+                "http_code": code,
+                "duration_ms": _to_int(octo.get("durationMs", 0)),
+                "component": _safe_text(octo.get("component"), 60),
+            },
+        ))
+    if not events:
+        warnings.append("no Octelium AccessLog events found in log")
+    return events, warnings
+
+
 FETCHERS: dict[str, Callable[[PlatformHttp, dict[str, Any], dict[str, Any], str], tuple[list[Event], list[str]]]] = {
     "wazuh": fetch_wazuh,
     "patchmon": fetch_patchmon,
@@ -1323,6 +1415,7 @@ FETCHERS: dict[str, Callable[[PlatformHttp, dict[str, Any], dict[str, Any], str]
     "lab_status": fetch_lab_status,
     "reporting": fetch_reporting,
     "waf": fetch_waf,
+    "octelium": fetch_octelium,
 }
 
 
@@ -1387,6 +1480,9 @@ def validate_config(config: dict[str, Any]) -> list[str]:
         elif stype == "waf":
             if not (options.get("log_path") or options.get("path") or src.get("path")):
                 errors.append(f"{label}: waf requires path or options.log_path")
+        elif stype == "octelium":
+            if not (options.get("log_path") or options.get("path") or src.get("path")):
+                errors.append(f"{label}: octelium requires path or options.log_path")
         elif not url:
             errors.append(f"{label}.url is required for type {stype}")
         if "verify_tls" in src and not isinstance(src.get("verify_tls"), bool):
@@ -1471,6 +1567,7 @@ def list_supported() -> dict[str, Any]:
             {"type": "lab_status", "reads": ["/metrics aggregate health"], "auth": "none"},
             {"type": "reporting", "reads": ["/api/health", "report archive manifests"], "auth": "none (health/archive only)"},
             {"type": "waf", "reads": ["Caddy/Coraza JSON log lines (logger http.handlers.waf)"], "auth": "none (local log file path/log_path)"},
+            {"type": "octelium", "reads": ["normalized Octelium OTel AccessLog JSONL (octelium.kind=AccessLog)"], "auth": "none (local log file path/log_path)"},
         ],
         "auth_reference_keys": sorted(ALLOWED_AUTH_KEYS - {"mode"}),
         "secret_keys_rejected": sorted(SECRET_KEYS),

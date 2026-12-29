@@ -144,6 +144,26 @@
       "remediation": "Connect Prometheus/lab-status monitoring and RCCMS Reporting; verify fresh report manifests and monitoring targets."
     },
     {
+      "id": "ZT-AUDIT",
+      "title": "ZTNA Access Audit via OpenTelemetry",
+      "description": "Octelium ZTNA access decisions with identity, service, mode and application-layer metadata are exported via OpenTelemetry into the Wazuh/collector audit pipeline.",
+      "threshold": 1,
+      "min_distinct_sources": 1,
+      "match": {
+        "categories": [
+          "ztna-access"
+        ],
+        "sources": [
+          "octelium"
+        ],
+        "actions": [
+          "allowed",
+          "denied"
+        ]
+      },
+      "remediation": "Deploy the Octelium OTel collector and normalizer, forward AccessLogs to Wazuh, and enable the SWOCTS octelium platform source."
+    },
+    {
       "id": "ZT-GOVERNANCE",
       "title": "Governance, Risk and Evidence",
       "description": "OpenGRC governance registers and evidence pipeline track controls, assets, risks and evidence.",
